@@ -1362,7 +1362,7 @@ function viewMore(){
   </div>`;
 }
 
-/* ================= Chatbot (local rules only) ================= */
+/* ================= Chatbot (Gemini via Edge Function + local fallback) ================= */
 function findAccountsByName(text){
   const t=normFa(text),tk=normKey(text);
   return alive(DB.accounts).filter(a=>{
@@ -1370,13 +1370,26 @@ function findAccountsByName(text){
     return t.includes(n)||tk.includes(nk)||(a.role&&t.includes(normFa(a.role)));
   });
 }
-function chatSay(text,action){
+let chatVoiceOn=localStorage.getItem('ca_chat_voice')!=='0';
+function faVoice(){try{return speechSynthesis.getVoices().find(v=>/^fa/i.test(v.lang))||null;}catch(e){return null;}}
+function speakFa(text){
+  if(!('speechSynthesis' in window))return false;
+  const v=faVoice();if(!v)return false;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[•✔✅🎙️🔊]/g,''));
+    u.voice=v;u.lang=v.lang;u.rate=0.98;speechSynthesis.speak(u);return true;}catch(e){return false;}
+}
+function chatSpeak(i){const m=chatLog[i];if(m&&!speakFa(m.text))toast('صدای فارسی در این گوشی/مرورگر نیست');}
+function toggleChatVoice(){chatVoiceOn=!chatVoiceOn;localStorage.setItem('ca_chat_voice',chatVoiceOn?'1':'0');
+  if(!chatVoiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();render();}
+function chatSay(text,action,opts){
   chatLog.push({who:'bot',text:text,action:action||null});
   renderChatLog();
+  if(chatVoiceOn&&!(opts&&opts.noSpeak))speakFa(text);
 }
 function renderChatLog(){
   const box=$('#chatLog');if(!box)return;
-  box.innerHTML=chatLog.map((m,i)=>`<div class="msg ${m.who}">${esc(m.text)}
+  box.innerHTML=chatLog.map((m,i)=>m.note?`<div class="muted" style="font-size:12px;text-align:center">${esc(m.text)}</div>`
+    :`<div class="msg ${m.who}">${esc(m.text)}${m.who==='bot'?` <button class="btn ghost small" style="padding:2px 8px" onclick="chatSpeak(${i})" aria-label="خواندن با صدا">🔊</button>`:''}
     ${m.action&&!m.done?`<div class="row" style="margin-top:10px">
       <button class="btn small" onclick="chatConfirm(${i})">✔ تأیید و ذخیره</button>
       <button class="btn ghost small" onclick="chatCancel(${i})">لغو</button></div>`:''}
@@ -1389,9 +1402,7 @@ async function chatConfirm(i){
   m.done='انجام شد ✅';m.action=null;renderChatLog();
 }
 function chatCancel(i){const m=chatLog[i];m.done='لغو شد';m.action=null;renderChatLog();}
-function chatHandle(raw){
-  const text=toLatin(raw.trim());if(!text)return;
-  chatLog.push({who:'me',text:text});renderChatLog();
+function chatHandleLocal(text){
   const t=normFa(text);
   const accs=findAccountsByName(text);
   const pickAccount=()=>{
@@ -1464,10 +1475,148 @@ function chatHandle(raw){
   }
   chatSay('این را نفهمیدم. می‌توانی بگویی:\n• «حساب قالب‌کار را باز کن»\n• «به حساب قالب‌کار مبلغ 5000 افغانی اضافه کن بابت مزد»\n• «باقی حساب قالب‌کار چقدر است؟»\n• «حساب قالب‌کار را تصفیه کن»\n• «جمع مصارف این ماه چقدر است؟»');
 }
+
+function afterSettlementTotals(accId){
+  const rows=alive(DB.ledger).filter(r=>String(r.accountId)===String(accId))
+    .sort((x,y)=>((x.sort||0)-(y.sort||0))||(x.id-y.id));
+  let afn=0,usd=0,settled=false;
+  for(const r of rows){if(r.kind==='settlement'){afn=0;usd=0;settled=true;}
+    else{afn+=Number(r.afn)||0;usd+=Number(r.usd)||0;}}
+  return{afn:afn,usd:usd,hasSettlement:settled};
+}
+function buildChatContext(message){
+  const today=todayJalali();
+  const projects=alive(DB.projects).map(p=>({name:p.name,archived:!!p.archived}));
+  const accounts=alive(DB.accounts).map(a=>{
+    const p=byId('projects',a.projectId),t=accountTotals(a.id),after=afterSettlementTotals(a.id);
+    return{name:a.name,fatherName:a.fatherName||'',role:a.role||'',project:p?p.name:'',
+      totalTakenAfn:t.afn,totalTakenUsd:t.usd,claimAfn:Number(a.claimAfn)||0,claimUsd:Number(a.claimUsd)||0,
+      remainingAfn:(Number(a.claimAfn)||0)-t.afn,remainingUsd:(Number(a.claimUsd)||0)-t.usd,
+      afterSettlementAfn:after.afn,afterSettlementUsd:after.usd};
+  });
+  const allExp=alive(DB.expenses).filter(e=>e.kind!=='settlement');
+  const monthExp=allExp.filter(e=>{const j=parseJalali(e.date);return j&&j.jy===today.jy&&j.jm===today.jm;});
+  const weeks=alive(DB.weeks).slice().sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate));
+  let latestWeek=null;
+  if(weeks.length){const w=weeks[0],rs=weekRows(w.id);
+    let work=0,taken=0,rem=0;rs.forEach(r=>{const c=rowCalc(r);work+=c.work;taken+=Number(r.taken)||0;rem+=c.remaining;});
+    const p=byId('projects',w.projectId);
+    latestWeek={title:w.title||'',fromDate:w.fromDate||'',toDate:w.toDate||'',project:p?p.name:'',
+      workers:rs.length,workAfn:work,takenAfn:taken,remainingAfn:rem};}
+  const ctx={todayJalali:jalaliStr(today),todayLabel:jalaliLabel(jalaliStr(today)),
+    currentProject:(currentProject()||{}).name||'',projects:projects,accounts:accounts,
+    expenses:{grandTotal:expenseTotals(allExp),rowCount:allExp.length,
+      currentMonth:jalaliLabel(jalaliStr(today)).split(' ').slice(1).join(' '),
+      currentMonthTotals:expenseTotals(monthExp),currentMonthRowCount:monthExp.length},
+    attendance:{weeksCount:weeks.length,latestWeek:latestWeek}};
+  const mentioned=findAccountsByName(message);
+  if(mentioned.length===1){
+    const a=mentioned[0];
+    ctx.mentionedAccount={name:a.name,lastRows:alive(DB.ledger)
+      .filter(r=>String(r.accountId)===String(a.id))
+      .sort((x,y)=>((x.sort||0)-(y.sort||0))||(x.id-y.id)).slice(-15)
+      .map(r=>({date:r.date||'',kind:r.kind,details:r.details||'',receiver:r.receiver||'',afn:Number(r.afn)||0,usd:Number(r.usd)||0}))};
+  }
+  return ctx;
+}
+function resolveActionAccount(action){
+  let accs=alive(DB.accounts).filter(a=>normKey(a.name)===normKey(action.accountName||''));
+  if(!accs.length)accs=findAccountsByName(action.accountName||'');
+  if(action.projectName)accs=accs.filter(a=>{const p=byId('projects',a.projectId);
+    return p&&normKey(p.name)===normKey(action.projectName);});
+  return accs;
+}
+function askWhichAccount(accs){
+  chatSay('چند حساب با این نام هست؛ کدام پروژه؟\n'+accs.map(a=>{const p=byId('projects',a.projectId);
+    return '• '+a.name+(a.role?' ('+a.role+')':'')+' — پروژهٔ '+(p?p.name:'');}).join('\n')+'\nنام پروژه را هم بگو تا دقیق انجام دهم.');
+}
+function executeAiAction(action){
+  if(!action||!action.type)return;
+  const date=action.date&&parseJalali(action.date)?action.date:jalaliStr(todayJalali());
+  if(action.type==='open_expenses'||action.type==='open_attendance'||action.type==='open_recent'){
+    const p=action.projectName?alive(DB.projects).find(x=>normKey(x.name)===normKey(action.projectName)):currentProject();
+    const dest=action.type==='open_expenses'?'expenses':action.type==='open_attendance'?'attendance':'latest';
+    setTimeout(()=>go(dest,p?{projectId:p.id}:{}),600);return;
+  }
+  if(action.type==='add_expense'){
+    let p=action.projectName?alive(DB.projects).find(x=>normKey(x.name)===normKey(action.projectName)):null;
+    if(!p){const ps=alive(DB.projects).filter(x=>!x.archived);
+      if(ps.length===1)p=ps[0];else if(view.projectId)p=byId('projects',view.projectId);}
+    if(!p){chatSay('برای ثبت مصرف، نام پروژه را هم بگو.');return;}
+    const afn=Number(action.afn)||0,usd=Number(action.usd)||0;
+    if(!afn&&!usd){chatSay('مبلغ مصرف را نفهمیدم؛ دوباره با مبلغ بگو.');return;}
+    chatSay('مصرف تازه در پروژهٔ «'+p.name+'» ثبت شود؟\nتاریخ: '+jalaliLabel(date)+'\nتفصیلات: '+(action.details||'مصرف')+'\nمبلغ: '+money(afn,usd),
+      {run:async()=>{const maxSort=Math.max(0,...DB.expenses.filter(x=>String(x.projectId)===String(p.id)).map(x=>x.sort||0));
+        const nr={id:newId(),projectId:p.id,kind:'entry',date:date,details:action.details||'مصرف',
+          afn:afn,usd:usd,invoiceNote:'',sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
+        DB.expenses.push(nr);await persist('expenses',nr);cacheSave();}});
+    return;
+  }
+  const accs=resolveActionAccount(action);
+  if(!accs.length){chatSay('حساب «'+(action.accountName||'')+'» پیدا نشد؛ نام دقیق حساب را بگو.');return;}
+  if(accs.length>1){askWhichAccount(accs);return;}
+  const a=accs[0],p=byId('projects',a.projectId);
+  if(action.type==='open_account'){
+    setTimeout(()=>go('account',{projectId:a.projectId,accountId:a.id}),600);return;
+  }
+  if(action.type==='settlement'){
+    const tot=accountTotals(a.id);
+    chatSay('تصفیهٔ حساب «'+a.name+'»'+(p?' در پروژهٔ «'+p.name+'»':'')+' تا '+jalaliLabel(date)+' ثبت شود؟\nجمع بردگی تا حالا: '+money(tot.afn,tot.usd)+'\nمتن: «'+(action.details||'تا این مدت تصفیه شده')+'»',
+      {run:async()=>{const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(a.id)).map(x=>x.sort||0));
+        const nr={id:newId(),accountId:a.id,kind:'settlement',date:date,
+          details:action.details||'تا این مدت تصفیه شده',receiver:'',afn:tot.afn,usd:tot.usd,
+          sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
+        DB.ledger.push(nr);await persist('ledger',nr);cacheSave();}});
+    return;
+  }
+  if(action.type==='add_ledger'){
+    const afn=Number(action.afn)||0,usd=Number(action.usd)||0;
+    if(!afn&&!usd){chatSay('مبلغ را نفهمیدم؛ دوباره با مبلغ بگو.');return;}
+    chatSay('به حساب «'+a.name+'»'+(p?' در پروژهٔ «'+p.name+'»':'')+' این ردیف اضافه شود؟\nتاریخ: '+jalaliLabel(date)+
+      '\nتفصیلات: '+(action.details||'ثبت با چت‌بات')+(action.receiver?'\nگیرنده: '+action.receiver:'')+'\nمبلغ: '+money(afn,usd),
+      {run:async()=>{const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(a.id)).map(x=>x.sort||0));
+        const nr={id:newId(),accountId:a.id,kind:'entry',date:date,details:action.details||'ثبت با چت‌بات',
+          receiver:action.receiver||'',afn:afn,usd:usd,sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
+        DB.ledger.push(nr);await persist('ledger',nr);cacheSave();}});
+  }
+}
+let chatBusy=false;
+async function chatHandle(raw){
+  const text=toLatin(String(raw||'').trim());if(!text||chatBusy)return;
+  const history=chatLog.filter(m=>!m.note).slice(-10)
+    .map(m=>({role:m.who==='me'?'user':'assistant',text:m.text}));
+  chatLog.push({who:'me',text:text});renderChatLog();
+  chatBusy=true;
+  const typing={who:'bot',text:'در حال فکر کردن…',note:true};chatLog.push(typing);renderChatLog();
+  try{
+    if(!sb||!navigator.onLine)throw new Error('offline');
+    const {data:sess}=await sb.auth.getSession();
+    const token=sess&&sess.session?sess.session.access_token:null;
+    if(!token)throw new Error('no session');
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),25000);
+    let res;
+    try{
+      res=await fetch(SUPABASE_URL+'/functions/v1/chat',{method:'POST',signal:ctrl.signal,
+        headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({message:text,context:buildChatContext(text),history:history})});
+    }finally{clearTimeout(timer);}
+    const data=await res.json().catch(()=>null);
+    if(!res.ok||!data||data.error||!data.reply)throw new Error((data&&data.error)||('HTTP '+res.status));
+    chatLog=chatLog.filter(m=>m!==typing);
+    chatSay(data.reply);
+    executeAiAction(data.action);
+  }catch(e){
+    chatLog=chatLog.filter(m=>m!==typing);
+    chatLog.push({who:'bot',note:true,text:'حالت محلی — هوش مصنوعی در دسترس نبود'});
+    renderChatLog();
+    chatHandleLocal(text);
+  }finally{chatBusy=false;renderChatLog();}
+}
 function viewChat(){
   const hasVoice=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   return `<h1>چت‌بات حسابداری</h1>
-  <p class="muted">قانون‌های این چت‌بات داخل خود برنامه است؛ هیچ هوش مصنوعی بیرونی صدا یا داده‌ات را نمی‌بیند. هر ثبت پول قبل از ذخیره با تأیید توست.</p>
+  <p class="muted">چت‌بات با هوش مصنوعی Gemini کار می‌کند و فقط خلاصهٔ حساب‌ها برای پاسخ فرستاده می‌شود. هر ثبت پول قبل از ذخیره با تأیید توست. اگر هوش مصنوعی در دسترس نباشد، حالت محلی کار می‌کند.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn ${chatVoiceOn?'':'ghost'} small" onclick="toggleChatVoice()">🔊 صدای چت‌بات: ${chatVoiceOn?'روشن':'خاموش'}</button></div>
   <div class="card"><div class="chatlog" id="chatLog" style="max-height:52vh;overflow:auto"></div>
     <div class="row"><input id="chatInput" style="flex:1" placeholder="بنویس… مثل: حساب قالب‌کار را باز کن"
       onkeydown="if(event.key==='Enter')chatSend()">
