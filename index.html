@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابداری شرکت ساختمانی</title>
+<meta name="theme-color" content="#0B1424">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#0B1424; --bg2:#101d33; --card:#14233d; --card2:#182a47; --text:#F5F0E6; --muted:#a9b4c6;
+  --gold:#D6B15E; --gold2:#b8913f; --line:rgba(214,177,94,.25); --grid:rgba(245,240,230,.14);
+  --green:#3ecf8e; --red:#ff6b6b; --blue:#5ea8ff; --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --input:#0e1a2e; --head:#0e1a2e;
+}
+body[data-theme="charcoal"]{--bg:#17181c;--bg2:#1f2026;--card:#24252c;--card2:#2b2c34;--gold:#c9a86a;--line:rgba(201,168,106,.3);--input:#1a1b20;--head:#1a1b20}
+body[data-theme="forest"]{--bg:#0a1a14;--bg2:#0f241b;--card:#14301f;--card2:#193b27;--gold:#d6b15e;--line:rgba(62,207,142,.3);--input:#0c2016;--head:#0c2016}
+body[data-theme="purple"]{--bg:#170f2b;--bg2:#20163c;--card:#281c4a;--card2:#312259;--gold:#e0b96f;--line:rgba(167,139,250,.35);--input:#1c1336;--head:#1c1336}
+body[data-theme="brown"]{--bg:#1d130b;--bg2:#291b10;--card:#332214;--card2:#3e2a19;--gold:#e8b45a;--line:rgba(232,180,90,.35);--input:#241709;--head:#241709}
+body[data-theme="black"]{--bg:#000;--bg2:#0a0a0a;--card:#121212;--card2:#1a1a1a;--gold:#d6b15e;--line:rgba(214,177,94,.35);--input:#0d0d0d;--head:#0d0d0d}
+body[data-theme="light"]{--bg:#f4f1e8;--bg2:#ece7da;--card:#fffdf7;--card2:#f8f3e6;--text:#1c2433;--muted:#5d6879;--gold:#9a7420;--line:rgba(154,116,32,.35);--grid:rgba(28,36,51,.15);--input:#fff;--head:#efe8d6;--shadow:0 8px 24px rgba(60,50,20,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(160deg,var(--bg),var(--bg2) 60%,var(--bg));color:var(--text);min-height:100vh}
+body[data-style="glass"] .card{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line)}
+body[data-style="simple"] .card{background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.25);border:1px solid var(--grid)}
+body[data-style="normal"] .card{background:var(--card);border:1px solid var(--grid);box-shadow:none}
+body[data-style="luxury"] .card{background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--gold);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+a{color:var(--gold)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;background:var(--input);color:var(--text);border:1px solid var(--grid);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+label{font-size:13px;color:var(--muted);display:block;margin:0 0 5px}
+.btn{background:linear-gradient(145deg,var(--gold),var(--gold2));color:#1a1405;border:none;border-radius:12px;padding:10px 18px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold);box-shadow:none}
+.btn.danger{background:linear-gradient(145deg,#ff8585,#d64545);color:#fff}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 110px}
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topin{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px;color:var(--gold);white-space:nowrap}
+.topin .sp{flex:1}
+.topin select{width:auto;padding:7px 10px;font-size:13px}
+.searchbox{position:relative;flex:1 1 200px;max-width:420px}
+.searchbox input{padding:9px 12px}
+#searchResults{position:absolute;top:calc(100% + 6px);right:0;left:0;z-index:60;max-height:60vh;overflow:auto}
+#searchResults .card{margin:0;padding:8px}
+.sr-item{padding:10px;border-bottom:1px solid var(--grid);cursor:pointer;border-radius:8px}
+.sr-item:hover{background:var(--card2)}
+h1{font-size:22px;margin:8px 0 14px} h2{font-size:18px;margin:4px 0 12px;color:var(--gold)} h3{font-size:15px;margin:10px 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.stat{display:flex;gap:12px;flex-wrap:wrap}
+.stat .box{flex:1 1 150px;background:var(--card2);border:1px solid var(--grid);border-radius:14px;padding:12px}
+.stat .num{font-size:20px;font-weight:900;color:var(--gold);direction:ltr;text-align:right}
+.tablewrap{overflow-x:auto;border:1px solid var(--grid);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{border:1px solid var(--grid);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:var(--head);color:var(--gold);font-weight:800;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(127,127,127,.05)}
+td.num,th.num{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.settle td{background:rgba(214,177,94,.16);font-weight:800;color:var(--gold);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--gold)}
+.badge.green{color:var(--green);border-color:var(--green)} .badge.red{color:var(--red);border-color:var(--red)}
+.banner{padding:12px 16px;border-radius:12px;margin:0 0 14px;font-size:14px}
+.banner.warn{background:rgba(255,180,60,.14);border:1px solid #ffb43c;color:#ffcf87}
+.banner.err{background:rgba(255,107,107,.14);border:1px solid var(--red);color:#ffb3b3}
+.banner.ok{background:rgba(62,207,142,.13);border:1px solid var(--green);color:#9fe8c4}
+body[data-theme="light"] .banner.warn{color:#7a5200} body[data-theme="light"] .banner.err{color:#8f1d1d} body[data-theme="light"] .banner.ok{color:#0d5c36}
+nav.tabs{position:fixed;bottom:0;right:0;left:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:19px;line-height:1}
+nav.tabs button.on{color:var(--gold);background:rgba(214,177,94,.12)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal{background:var(--bg2);color:var(--text);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;border:1px solid var(--line)}
+@media(min-width:640px){.modal-bg{align-items:center;padding:20px}.modal{border-radius:20px}}
+.field{margin-bottom:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:var(--card2);color:var(--text);border:1px solid var(--gold);padding:12px 20px;border-radius:12px;z-index:200;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.login{max-width:420px;margin:8vh auto;padding:14px}
+.month-head{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.day-head{font-weight:800;color:var(--gold);margin:16px 0 8px}
+.chatlog{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;line-height:1.9;white-space:pre-wrap}
+.msg.me{align-self:flex-start;background:rgba(214,177,94,.16);border:1px solid var(--line)}
+.msg.bot{align-self:flex-end;background:var(--card2);border:1px solid var(--grid)}
+.checkline{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text)}
+.checkline input{width:auto}
+.part-off{opacity:.45}
+#printArea{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  header.top,nav.tabs,.wrap,.toast,.modal-bg{display:none!important}
+  #printArea{display:block;color:#000;font-size:13px}
+  #printArea table{min-width:0} #printArea th{background:#eee;color:#000} #printArea th,#printArea td{border:1px solid #999}
+  #printArea h1,#printArea h2{color:#000}
+}
+</style>
+</head>
+<body data-theme="navy" data-style="luxury">
+<div id="app"></div>
+<div id="printArea"></div>
+<script>
+'use strict';
+/* ================= Supabase ================= */
+const SUPABASE_URL='https://fkaoqsaceuhyclmpfkcd.supabase.co';
+const SUPABASE_KEY='sb_publishable_23y6qm2w-PtAhGpJVA7D3w_Fyv5Qkwr';
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const TABLES={projects:'projects',accounts:'accounts',ledger:'ledger',expenses:'expenses',weeks:'weeks',rows:'attendance_rows'};
+const COLLS=Object.keys(TABLES);
+
+/* ================= Pure helpers ================= */
+//__PURE_START__
+const MONTHS=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'];
+const WEEKDAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+function toLatin(s){return String(s==null?'':s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
+function fmt(n){n=Number(n)||0;return n.toLocaleString('en-US',{maximumFractionDigits:2});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normFa(s){return toLatin(String(s==null?'':s)).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/‌/g,' ').replace(/\s+/g,' ').trim().toLowerCase();}
+function normKey(s){return normFa(s).replace(/\s+/g,'');}
+function parseAmount(v){
+  if(v==null||v==='')return 0;
+  if(typeof v==='number')return isFinite(v)?v:0;
+  let s=toLatin(String(v)).replace(/[,،٬\s]/g,'').replace(/(افغانی|افغان|دالر|دالار|\$|AFN|USD)/gi,'');
+  if(!s)return 0;
+  if(/^[0-9.+\-*/()]+$/.test(s)&&/[+\-*/]/.test(s.slice(1))){
+    try{const r=Function('"use strict";return('+s+')')();return isFinite(r)?r:0;}catch(e){return 0;}
+  }
+  const n=parseFloat(s);return isFinite(n)?n:0;
+}
+/* Jalali conversion (jalaali algorithm) */
+function div(a,b){return ~~(a/b);} function mod(a,b){return a-~~(a/b)*b;}
+function jalCal(jy){
+  const breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+  const bl=breaks.length, gy=jy+621; let leapJ=-14, jp=breaks[0], jm, jump=0, leap, n, i;
+  if(jy<jp||jy>=breaks[bl-1])return null;
+  for(i=1;i<bl;i++){jm=breaks[i];jump=jm-jp;if(jy<jm)break;leapJ+=div(jump,33)*8+div(mod(jump,33),4);jp=jm;}
+  n=jy-jp; leapJ+=div(n,33)*8+div(mod(n,33)+3,4);
+  if(mod(jump,33)===4&&jump-n===4)leapJ+=1;
+  const leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150;
+  const march=20+leapJ-leapG;
+  if(jump-n<6)n=n-jump+div(jump+4,33)*33;
+  leap=mod(mod(n+1,33)-1,4); if(leap===-1)leap=4;
+  return {leap:leap,gy:gy,march:march};
+}
+function g2d(gy,gm,gd){let d=div((gy+div(gm-8,6)+100100)*1461,4)+div(153*mod(gm+9,12)+2,5)+gd-34840408;d=d-div(div(gy+100100+div(gm-8,6),100)*3,4)+752;return d;}
+function d2g(jdn){let j=4*jdn+139361631;j=j+div(div(4*jdn+183187720,146097)*3,4)*4-3908;const i=div(mod(j,1461),4)*5+308;const gd=div(mod(i,153),5)+1;const gm=mod(div(i,153),12)+1;const gy=div(j,1461)-100100+div(8-gm,6);return{gy:gy,gm:gm,gd:gd};}
+function j2d(jy,jm,jd){const r=jalCal(jy);return g2d(r.gy,3,r.march)+(jm-1)*31-div(jm,7)*(jm-7)+jd-1;}
+function d2j(jdn){const gy=d2g(jdn).gy;let jy=gy-621;const r=jalCal(jy);const jdn1f=g2d(gy,3,r.march);let k=jdn-jdn1f;
+  if(k>=0){if(k<=185)return{jy:jy,jm:1+div(k,31),jd:mod(k,31)+1};k-=186;}
+  else{jy-=1;k+=179;if(r.leap===1)k+=1;}
+  return{jy:jy,jm:7+div(k,30),jd:mod(k,30)+1};}
+function gregToJalali(gy,gm,gd){return d2j(g2d(gy,gm,gd));}
+function jalaliToGreg(jy,jm,jd){return d2g(j2d(jy,jm,jd));}
+function parseJalali(s){
+  if(s==null)return null;
+  s=toLatin(String(s)).trim();
+  const m=s.match(/^(\d{3,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  if(!m)return null;
+  const jy=+m[1],jm=+m[2],jd=+m[3];
+  if(jm<1||jm>12||jd<1||jd>31)return null;
+  if(jm>6&&jd>30)return null;
+  if(jm===12&&jd===30){const r=jalCal(jy);if(!r||r.leap!==0)return null;}
+  return{jy:jy,jm:jm,jd:jd};
+}
+function jalaliStr(j){return j?j.jy+'/'+j.jm+'/'+j.jd:'';}
+function jalaliKey(s){const j=parseJalali(s);return j?j.jy*10000+j.jm*100+j.jd:0;}
+function jalaliLabel(s){const j=parseJalali(s);return j?j.jd+' '+MONTHS[j.jm-1]+' '+j.jy:(s||'بدون تاریخ');}
+function todayJalali(){const d=new Date();return gregToJalali(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function addJalaliDays(j,n){return d2j(j2d(j.jy,j.jm,j.jd)+n);}
+function jalaliWeekStart(j){ /* Saturday start */
+  const g=jalaliToGreg(j.jy,j.jm,j.jd);
+  const dow=new Date(Date.UTC(g.gy,g.gm-1,g.gd)).getUTCDay(); /* 0 Sun .. 6 Sat */
+  const back=(dow+1)%7;
+  return addJalaliDays(j,-back);
+}
+function excelSerialToJalali(n){
+  if(typeof n!=='number'||!isFinite(n)||n<20000||n>90000)return null;
+  const ms=Math.round((n-25569)*86400000);const d=new Date(ms);
+  return gregToJalali(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());
+}
+const FA_NUM={'صفر':0,'یک':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'هفت':7,'هشت':8,'نه':9,'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'شانزده':16,'هفده':17,'هجده':18,'نوزده':19,'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,'صد':100,'یکصد':100,'دویست':200,'سیصد':300,'چهارصد':400,'پانصد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900,'هزار':1000,'میلیون':1000000,'ملیون':1000000,'کرور':10000000,'لک':100000};
+function parseFaNumber(text){
+  const t=normFa(text);
+  const digit=t.match(/[\d][\d,.\s]*\d|[\d]/);
+  let mult=1;
+  if(/میلیون|ملیون/.test(t))mult=1000000; else if(/هزار/.test(t)&&digit)mult=1000;
+  if(digit)return parseAmount(digit[0])*mult;
+  let total=0,cur=0,found=false;
+  for(const w of t.split(' ')){
+    if(w==='و')continue;
+    const v=FA_NUM[w]; if(v==null)continue; found=true;
+    if(v>=1000){cur=(cur||1)*v;total+=cur;cur=0;}
+    else if(v===100){cur=(cur||1)*100;}
+    else cur+=v;
+  }
+  return found?total+cur:0;
+}
+function daysCount(days){return (days||[]).reduce((s,v)=>{const n=Number(v);return s+(isFinite(n)&&n>0?Math.min(n,1):0);},0);}
+if(typeof module!=='undefined'&&module.exports){module.exports={toLatin,fmt,normFa,normKey,parseAmount,parseJalali,jalaliKey,jalaliLabel,todayJalali,addJalaliDays,jalaliWeekStart,gregToJalali,jalaliToGreg,excelSerialToJalali,parseFaNumber,daysCount,MONTHS};}
+//__PURE_END__
+
+/* ================= State ================= */
+let DB={projects:[],accounts:[],ledger:[],expenses:[],weeks:[],rows:[]};
+let user=null, loaded=false, accessWarn=false;
+let view={name:'projects',projectId:null,accountId:null,weekId:null};
+let sortMode=JSON.parse(localStorage.getItem('ca_sorts')||'{}');
+let expandedMonths=new Set(), showSettled=false, latestRange='today', expQuery='';
+let chatLog=[], importParts=null, importDupSkip=true;
+const $=s=>document.querySelector(s);
+const alive=a=>a.filter(x=>!x.deletedAt);
+const byId=(c,id)=>DB[c].find(x=>String(x.id)===String(id));
+let idCounter=0;
+function newId(){return Date.now()*1000+(idCounter++%1000);}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3400);}
+function saveSort(tab,v){sortMode[tab]=v;localStorage.setItem('ca_sorts',JSON.stringify(sortMode));render();}
+function sortRows(rows,tab){
+  const m=sortMode[tab]||(tab==='expenses'||tab==='latest'?'newest':'oldest');
+  const arr=rows.slice();
+  if(m==='newest')arr.sort((a,b)=>(jalaliKey(b.date)-jalaliKey(a.date))||((b.createdAt||b.sort||b.id)-(a.createdAt||a.sort||a.id)));
+  else if(m==='date')arr.sort((a,b)=>(jalaliKey(a.date)-jalaliKey(b.date))||((a.sort||0)-(b.sort||0)));
+  else arr.sort((a,b)=>((a.sort||0)-(b.sort||0))||(a.id-b.id));
+  return arr;
+}
+function sortSelect(tab){
+  const m=sortMode[tab]||(tab==='expenses'||tab==='latest'?'newest':'oldest');
+  return `<select style="width:auto;padding:7px 10px;font-size:13px" onchange="saveSort('${tab}',this.value)" aria-label="ترتیب نمایش">
+    <option value="newest" ${m==='newest'?'selected':''}>جدیدترین اول</option>
+    <option value="oldest" ${m==='oldest'?'selected':''}>قدیمی‌ترین اول</option>
+    <option value="date" ${m==='date'?'selected':''}>بر اساس تاریخ</option></select>`;
+}
+function money(afn,usd){
+  let p=[]; if(afn)p.push(fmt(afn)+' افغانی'); if(usd)p.push(fmt(usd)+' دالر');
+  return p.length?p.join(' + '):'0';
+}
+function cacheSave(){try{localStorage.setItem('ca_cache',JSON.stringify({db:DB,at:Date.now()}));}catch(e){}}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem('ca_cache')||'null');if(c&&c.db){DB=c.db;return true;}}catch(e){}return false;}
+function queueGet(){try{return JSON.parse(localStorage.getItem('ca_queue')||'[]');}catch(e){return[];}}
+function queueSet(q){localStorage.setItem('ca_queue',JSON.stringify(q));}
+function queuePush(op,coll,id,data){
+  const q=queueGet().filter(x=>!(x.coll===coll&&String(x.id)===String(id)));
+  q.push({op:op,coll:coll,id:id,data:data||null,at:Date.now()});queueSet(q);
+}
+async function persist(coll,obj){
+  cacheSave();
+  if(!navigator.onLine||!sb){queuePush('upsert',coll,obj.id,obj);updateBanner();return;}
+  const {error}=await sb.from(TABLES[coll]).upsert({id:obj.id,data:obj,updated_at:new Date().toISOString()});
+  if(error){queuePush('upsert',coll,obj.id,obj);toast('ذخیره روی سرور نشد؛ در صف همگام‌سازی ماند: '+error.message);updateBanner();}
+}
+async function persistMany(coll,objs){
+  cacheSave(); if(!objs.length)return true;
+  if(!navigator.onLine||!sb){objs.forEach(o=>queuePush('upsert',coll,o.id,o));updateBanner();return false;}
+  for(let i=0;i<objs.length;i+=500){
+    const chunk=objs.slice(i,i+500).map(o=>({id:o.id,data:o,updated_at:new Date().toISOString()}));
+    const {error}=await sb.from(TABLES[coll]).upsert(chunk);
+    if(error){objs.slice(i).forEach(o=>queuePush('upsert',coll,o.id,o));toast('بخشی روی سرور ذخیره نشد و در صف ماند: '+error.message);updateBanner();return false;}
+  }
+  return true;
+}
+async function hardDelete(coll,id){
+  cacheSave();
+  if(!navigator.onLine||!sb){queuePush('delete',coll,id,null);updateBanner();return;}
+  const {error}=await sb.from(TABLES[coll]).delete().eq('id',id);
+  if(error){queuePush('delete',coll,id,null);toast('حذف روی سرور نشد؛ در صف ماند: '+error.message);updateBanner();}
+}
+async function syncQueue(){
+  const q=queueGet(); if(!q.length||!sb)return;
+  const names={projects:'پروژه',accounts:'حساب',ledger:'ردیف حساب',expenses:'مصرف',weeks:'هفتهٔ حاضری',rows:'ردیف حاضری'};
+  const list=q.map(x=>`<li>${x.op==='delete'?'حذف':'ذخیره'} — ${names[x.coll]||x.coll} (${esc(x.data&&(x.data.name||x.data.details||x.data.date)||x.id)})</li>`).join('');
+  const ok=await confirmModal('همگام‌سازی تغییرات آفلاین',`<p>این ${q.length} تغییر وقتی آفلاین بودی ثبت شده. حالا روی سرور ذخیره شود؟</p><ul style="line-height:2">${list}</ul>`,'بله، همگام کن');
+  if(!ok)return;
+  const rest=[];
+  for(const x of q){
+    let error=null;
+    if(x.op==='delete'){({error}=await sb.from(TABLES[x.coll]).delete().eq('id',x.id));}
+    else{({error}=await sb.from(TABLES[x.coll]).upsert({id:x.id,data:x.data,updated_at:new Date().toISOString()}));}
+    if(error)rest.push(x);
+  }
+  queueSet(rest);updateBanner();
+  toast(rest.length?rest.length+' تغییر هنوز همگام نشد':'همهٔ تغییرات همگام شد ✅');
+  if(!rest.length)loadAll(false);
+}
+async function loadAll(rerender=true){
+  if(!sb)return;
+  try{
+    const fresh={};
+    for(const coll of COLLS){
+      let all=[],from=0;
+      while(true){
+        const {data,error}=await sb.from(TABLES[coll]).select('id,data').order('id').range(from,from+999);
+        if(error)throw error;
+        all=all.concat(data.map(r=>r.data));
+        if(data.length<1000)break;
+        from+=1000;
+      }
+      fresh[coll]=all;
+    }
+    DB=fresh;loaded=true;cacheSave();
+    const total=COLLS.reduce((s,c)=>s+DB[c].length,0);
+    accessWarn=(total===0);
+  }catch(e){
+    loaded=cacheLoad();
+    toast('بارگذاری از سرور نشد'+(loaded?'؛ نسخهٔ ذخیره‌شده روی دستگاه نمایش داده می‌شود':'')+': '+(e.message||e));
+  }
+  if(rerender)render();
+  updateBanner();
+}
+function updateBanner(){
+  const b=$('#netBanner'); if(!b)return;
+  const q=queueGet().length;
+  if(!navigator.onLine){b.className='banner warn';b.style.display='block';b.textContent='آفلاین هستی؛ تغییرات روی همین دستگاه ذخیره می‌شود و با وصل‌شدن اینترنت، با تأیید خودت همگام می‌شود.';}
+  else if(q){b.className='banner warn';b.style.display='block';b.innerHTML=q+' تغییر همگام‌نشده داری. <button class="btn small" onclick="syncQueue()">همگام‌سازی با تأیید</button>';}
+  else b.style.display='none';
+}
+window.addEventListener('online',()=>{updateBanner();if(user)syncQueue();});
+window.addEventListener('offline',updateBanner);
+
+/* ================= Modal / form ================= */
+function closeModal(){const m=$('#modalBg');if(m)m.remove();}
+function openModal(html){
+  closeModal();
+  const d=document.createElement('div');d.className='modal-bg';d.id='modalBg';
+  d.innerHTML=`<div class="modal">${html}</div>`;
+  d.addEventListener('click',e=>{if(e.target===d)closeModal();});
+  document.body.appendChild(d);
+  const f=d.querySelector('input,textarea,select');if(f)setTimeout(()=>f.focus(),60);
+  return d;
+}
+function confirmModal(title,bodyHtml,yesText='بله'){
+  return new Promise(res=>{
+    const d=openModal(`<h2>${esc(title)}</h2><div style="line-height:1.9">${bodyHtml}</div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="cfYes">${esc(yesText)}</button>
+      <button class="btn ghost" id="cfNo">لغو</button></div>`);
+    d.querySelector('#cfYes').onclick=()=>{closeModal();res(true);};
+    d.querySelector('#cfNo').onclick=()=>{closeModal();res(false);};
+  });
+}
+function openForm(title,fields,initial,onSubmit,submitText='ذخیره'){
+  const html=`<h2>${esc(title)}</h2><form id="genForm">`+fields.map(f=>{
+    const v=initial&&initial[f.k]!=null?initial[f.k]:'';
+    if(f.type==='select')return `<div class="field"><label>${esc(f.label)}</label><select name="${f.k}">${f.options.map(o=>`<option value="${esc(o.v)}" ${String(o.v)===String(v)?'selected':''}>${esc(o.t)}</option>`).join('')}</select></div>`;
+    if(f.type==='textarea')return `<div class="field"><label>${esc(f.label)}</label><textarea name="${f.k}" rows="3">${esc(v)}</textarea></div>`;
+    if(f.type==='checkbox')return `<div class="field"><label class="checkline"><input type="checkbox" name="${f.k}" ${v?'checked':''}> ${esc(f.label)}</label></div>`;
+    return `<div class="field"><label>${esc(f.label)}</label><input name="${f.k}" type="${f.type||'text'}" value="${esc(v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''} ${f.type==='number'?'inputmode="decimal" step="any"':''}></div>`;
+  }).join('')+`<div class="row" style="margin-top:6px"><button class="btn" type="submit">${esc(submitText)}</button>
+    <button class="btn ghost" type="button" onclick="closeModal()">لغو</button></div></form>`;
+  const d=openModal(html);
+  d.querySelector('#genForm').onsubmit=e=>{
+    e.preventDefault();
+    const out={};
+    for(const f of fields){
+      const el=e.target.elements[f.k];
+      if(f.type==='checkbox')out[f.k]=el.checked?1:0;
+      else if(f.type==='number')out[f.k]=parseAmount(el.value);
+      else out[f.k]=toLatin(el.value.trim());
+    }
+    closeModal();onSubmit(out);
+  };
+}
+const jalaliField={k:'date',label:'تاریخ (هجری شمسی، مثل 1404/9/23)',ph:jalaliStr(todayJalali())};
+
+/* ================= Derived ================= */
+function accountTotals(accId){
+  let afn=0,usd=0;
+  for(const r of DB.ledger)if(String(r.accountId)===String(accId)&&!r.deletedAt&&r.kind!=='settlement'){afn+=Number(r.afn)||0;usd+=Number(r.usd)||0;}
+  return{afn:afn,usd:usd};
+}
+function projectExpenses(pid){return alive(DB.expenses).filter(e=>String(e.projectId)===String(pid)&&e.kind!=='settlement');}
+function expenseTotals(list){return{afn:list.reduce((s,e)=>s+(Number(e.afn)||0),0),usd:list.reduce((s,e)=>s+(Number(e.usd)||0),0)};}
+function currentProject(){
+  if(view.projectId&&byId('projects',view.projectId))return byId('projects',view.projectId);
+  const ps=alive(DB.projects).filter(p=>!p.archived);
+  return ps[0]||alive(DB.projects)[0]||null;
+}
+function go(name,extra){view=Object.assign({name:name,projectId:view.projectId,accountId:null,weekId:null},extra||{});render();window.scrollTo(0,0);}
+
+/* ================= Shell ================= */
+const THEMES=[['navy','سرمه‌ای'],['charcoal','زغالی'],['forest','سبز جنگلی'],['purple','بنفش'],['brown','قهوه‌ای/کهربایی'],['black','مشکی خالص'],['light','روشن']];
+const STYLES=[['glass','شیشه‌ای'],['simple','سادهٔ سایه‌دار'],['normal','معمولی'],['luxury','لوکس']];
+function applyTheme(){
+  document.body.dataset.theme=localStorage.getItem('ca_theme')||'navy';
+  document.body.dataset.style=localStorage.getItem('ca_style')||'luxury';
+}
+function themeSelects(){
+  const th=localStorage.getItem('ca_theme')||'navy', st=localStorage.getItem('ca_style')||'luxury';
+  return `<select aria-label="تم برنامه" onchange="localStorage.setItem('ca_theme',this.value);applyTheme()">
+      ${THEMES.map(t=>`<option value="${t[0]}" ${th===t[0]?'selected':''}>● ${t[1]}</option>`).join('')}</select>
+    <select aria-label="مدل کارت‌ها" onchange="localStorage.setItem('ca_style',this.value);applyTheme()">
+      ${STYLES.map(t=>`<option value="${t[0]}" ${st===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>`;
+}
+function shell(content){
+  const tabs=[['projects','🏗️','پروژه‌ها'],['expenses','🧾','مصارف'],['latest','🕐','آخرین مصارف'],['attendance','📋','حاضری'],['more','☰','بیشتر']];
+  const active=(view.name==='project'||view.name==='account')?'projects':view.name;
+  return `<header class="top"><div class="topin">
+      <div class="logo">🏗️ حسابداری شرکت ساختمانی</div>
+      <div class="searchbox"><input id="globalSearch" placeholder="جستجوی حساب در همهٔ پروژه‌ها…" oninput="globalSearch(this.value)" autocomplete="off">
+        <div id="searchResults"></div></div>
+      ${themeSelects()}
+      <button class="btn ghost small" onclick="doLogout()">خروج</button>
+    </div></header>
+    <div class="wrap"><div id="netBanner" style="display:none"></div>${content}</div>
+    <nav class="tabs">${tabs.map(t=>`<button class="${active===t[0]?'on':''}" onclick="tabGo('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('')}</nav>`;
+}
+function tabGo(name){
+  if(name==='projects')return go('projects');
+  const p=currentProject();
+  if(!p){toast('اول یک پروژه بساز');return go('projects');}
+  go(name,{projectId:p.id});
+}
+function globalSearch(q){
+  const box=$('#searchResults'); if(!box)return;
+  q=normFa(q); if(q.length<2){box.innerHTML='';return;}
+  const words=q.split(' ');
+  const hits=alive(DB.accounts).filter(a=>{
+    const p=byId('projects',a.projectId);
+    const hay=normFa([a.name,a.fatherName,a.role,p?p.name:''].join(' '));
+    const hayKey=normKey(hay);
+    return words.every(w=>hay.includes(w)||hayKey.includes(normKey(w)))||hayKey.includes(normKey(q));
+  }).slice(0,20);
+  box.innerHTML=`<div class="card">${hits.length?hits.map(a=>{
+    const p=byId('projects',a.projectId),t=accountTotals(a.id);
+    const remA=(Number(a.claimAfn)||0)-t.afn, remU=(Number(a.claimUsd)||0)-t.usd;
+    return `<div class="sr-item" onclick="go('account',{projectId:${a.projectId},accountId:${a.id}})">
+      <b>${esc(a.name)}</b>${a.fatherName?' <span class="muted">ولد '+esc(a.fatherName)+'</span>':''}
+      <span class="badge">${esc(a.role||'')}</span> <span class="muted">${esc(p?p.name:'')}</span><br>
+      <span class="muted">بردگی: ${money(t.afn,t.usd)} | باقی: ${money(remA,remU)}</span></div>`;
+  }).join(''):'<div class="sr-item">حسابی پیدا نشد</div>'}</div>`;
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbox')){const b=$('#searchResults');if(b)b.innerHTML='';}});
+
+/* ================= Projects & accounts ================= */
+function viewProjects(){
+  const ps=alive(DB.projects);
+  const cards=ps.map(p=>{
+    const accs=alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id));
+    const exp=expenseTotals(projectExpenses(p.id));
+    let bA=0,bU=0;accs.forEach(a=>{const t=accountTotals(a.id);bA+=t.afn;bU+=t.usd;});
+    return `<div class="card"><div class="row"><h2 style="margin:0">${esc(p.name)}</h2>${p.archived?'<span class="badge">آرشیف</span>':''}<span class="sp"></span>
+      <button class="btn small" onclick="go('project',{projectId:${p.id}})">باز کردن</button></div>
+      ${p.note?`<p class="muted">${esc(p.note)}</p>`:''}
+      <div class="stat" style="margin-top:10px">
+        <div class="box"><div class="muted">حساب‌ها</div><div class="num">${accs.length}</div></div>
+        <div class="box"><div class="muted">جمع مصارف</div><div class="num">${fmt(exp.afn)}</div><div class="muted">افغانی${exp.usd?' + '+fmt(exp.usd)+' دالر':''}</div></div>
+        <div class="box"><div class="muted">جمع بردگی حساب‌ها</div><div class="num">${fmt(bA)}</div><div class="muted">افغانی${bU?' + '+fmt(bU)+' دالر':''}</div></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" onclick="editProject(${p.id})">ویرایش</button>
+        <button class="btn ghost small" onclick="archiveProject(${p.id})">${p.archived?'از آرشیف بیرون کن':'آرشیف'}</button>
+        <button class="btn ghost small" onclick="deleteProject(${p.id})">حذف</button>
+      </div></div>`;
+  }).join('');
+  return `<h1>پروژه‌ها</h1>
+    ${accessWarn?`<div class="banner warn">داده‌ای دیده نمی‌شود. اگر قبلاً داده داشتی، ممکن است ایمیلت (${esc(user?user.email:'')}) هنوز در فهرست مجاز نباشد؛ با مدیر برنامه تماس بگیر. اگر کاربر تازه‌ای، اولین پروژه‌ات را بساز.</div>`:''}
+    <div class="row" style="margin-bottom:14px"><button class="btn" onclick="editProject(null)">+ پروژهٔ جدید</button></div>
+    ${ps.length?`<div class="grid">${cards}</div>`:'<div class="card">هنوز پروژه‌ای نیست. با دکمهٔ بالا اولین پروژه را بساز.</div>'}`;
+}
+function editProject(id){
+  const p=id?byId('projects',id):{name:'',note:''};
+  openForm(id?'ویرایش پروژه':'پروژهٔ جدید',[
+    {k:'name',label:'نام پروژه'},{k:'note',label:'یادداشت',type:'textarea'}
+  ],p,out=>{
+    if(!out.name){toast('نام پروژه لازم است');return;}
+    if(id){Object.assign(p,out);persist('projects',p);}
+    else{const np={id:newId(),name:out.name,note:out.note||null,archived:0,deletedAt:null,createdAt:Date.now()};DB.projects.push(np);persist('projects',np);}
+    render();
+  });
+}
+function archiveProject(id){const p=byId('projects',id);p.archived=p.archived?0:1;persist('projects',p);render();}
+async function deleteProject(id){
+  const p=byId('projects',id);
+  if(!await confirmModal('حذف پروژه',`<p>پروژهٔ «${esc(p.name)}» به سطل زباله برود؟ حساب‌ها و مصارفش پاک نمی‌شود و از سطل قابل برگشت است.</p>`,'بله، حذف کن'))return;
+  p.deletedAt=Date.now();persist('projects',p);render();
+}
+function viewProject(){
+  const p=byId('projects',view.projectId)||currentProject();
+  if(!p)return viewProjects();
+  view.projectId=p.id;
+  const accs=alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id)).sort((a,b)=>(a.sort||0)-(b.sort||0));
+  const exp=expenseTotals(projectExpenses(p.id));
+  let bA=0,bU=0,cA=0,cU=0;
+  const rows=accs.map(a=>{
+    const t=accountTotals(a.id);bA+=t.afn;bU+=t.usd;cA+=Number(a.claimAfn)||0;cU+=Number(a.claimUsd)||0;
+    const remA=(Number(a.claimAfn)||0)-t.afn,remU=(Number(a.claimUsd)||0)-t.usd;
+    return `<tr><td><a href="#" onclick="go('account',{projectId:${p.id},accountId:${a.id}});return false"><b>${esc(a.name)}</b></a>
+      ${a.fatherName?'<div class="muted">ولد '+esc(a.fatherName)+'</div>':''}${a.archived?' <span class="badge">آرشیف</span>':''}</td>
+      <td>${esc(a.role||'')}</td><td class="num">${fmt(a.claimAfn||0)}${a.claimUsd?'<br>'+fmt(a.claimUsd)+' $':''}</td>
+      <td class="num">${fmt(t.afn)}${t.usd?'<br>'+fmt(t.usd)+' $':''}</td>
+      <td class="num"><b>${fmt(remA)}</b>${remU||a.claimUsd?'<br>'+fmt(remU)+' $':''}</td></tr>`;
+  }).join('');
+  return `<div class="row"><button class="btn ghost small" onclick="go('projects')">← پروژه‌ها</button><h1 style="margin:0">${esc(p.name)}</h1></div>
+    <div class="stat" style="margin:14px 0">
+      <div class="box"><div class="muted">جمع مصارف پروژه</div><div class="num">${fmt(exp.afn)}</div><div class="muted">افغانی${exp.usd?' + '+fmt(exp.usd)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">جمع طلب/کارکرد</div><div class="num">${fmt(cA)}</div><div class="muted">افغانی${cU?' + '+fmt(cU)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">جمع بردگی</div><div class="num">${fmt(bA)}</div><div class="muted">افغانی${bU?' + '+fmt(bU)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">باقی</div><div class="num">${fmt(cA-bA)}</div><div class="muted">افغانی${cU||bU?' + '+fmt(cU-bU)+' دالر':''}</div></div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn" onclick="editAccount(null)">+ حساب جدید</button>
+      <button class="btn ghost" onclick="go('expenses',{projectId:${p.id}})">مصارف</button>
+      <button class="btn ghost" onclick="go('attendance',{projectId:${p.id}})">حاضری</button>
+      <button class="btn ghost" onclick="go('latest',{projectId:${p.id}})">آخرین مصارف</button>
+    </div>
+    <div class="card"><h2>حساب‌های طرف‌حساب</h2>
+    ${accs.length?`<div class="tablewrap"><table><thead><tr><th>نام</th><th>بخش کاری</th><th class="num">طلب/کارکرد</th><th class="num">بردگی</th><th class="num">باقی</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      :'<p class="muted">هنوز حسابی در این پروژه نیست.</p>'}</div>`;
+}
+function editAccount(id){
+  const a=id?byId('accounts',id):{name:'',fatherName:'',role:'',note:'',claimAfn:0,claimUsd:0};
+  openForm(id?'ویرایش حساب':'حساب جدید',[
+    {k:'name',label:'نام شخص'},{k:'fatherName',label:'نام پدر'},{k:'role',label:'بخش کاری (مثل قالب‌کار)'},
+    {k:'claimAfn',label:'طلب/کارکرد (افغانی)',type:'number'},{k:'claimUsd',label:'طلب/کارکرد (دالر)',type:'number'},
+    {k:'note',label:'یادداشت',type:'textarea'}
+  ],a,out=>{
+    if(!out.name){toast('نام لازم است');return;}
+    if(id){Object.assign(a,out);persist('accounts',a);}
+    else{
+      const na=Object.assign({id:newId(),projectId:view.projectId,archived:0,deletedAt:null,sort:Date.now()%100000000},out);
+      DB.accounts.push(na);persist('accounts',na);
+    }
+    render();
+  });
+}
+const PERIOD_COLORS=['rgba(94,168,255,.10)','rgba(62,207,142,.10)','rgba(255,180,60,.12)','rgba(167,139,250,.12)','rgba(255,107,107,.10)','rgba(45,212,191,.10)'];
+function viewAccount(){
+  const a=byId('accounts',view.accountId);
+  if(!a)return viewProject();
+  const p=byId('projects',a.projectId);
+  const logical=alive(DB.ledger).filter(r=>String(r.accountId)===String(a.id)).sort((x,y)=>((x.sort||0)-(y.sort||0))||(x.id-y.id));
+  let period=0;const periodOf={};
+  for(const r of logical){periodOf[r.id]=period;if(r.kind==='settlement')period++;}
+  const settlements=logical.filter(r=>r.kind==='settlement').length;
+  const t=accountTotals(a.id);
+  const remA=(Number(a.claimAfn)||0)-t.afn,remU=(Number(a.claimUsd)||0)-t.usd;
+  let display=sortRows(logical,'account');
+  if(settlements&&!showSettled)display=display.filter(r=>periodOf[r.id]===period||r.kind==='settlement');
+  let runA=0,runU=0;const running={};
+  for(const r of logical){if(r.kind!=='settlement'){runA+=Number(r.afn)||0;runU+=Number(r.usd)||0;}running[r.id]={afn:runA,usd:runU};}
+  const rows=display.map(r=>{
+    if(r.kind==='settlement')return `<tr class="settle"><td colspan="3">✔ تصفیه شد — ${esc(r.date||'')} ${esc(r.details||'')}</td>
+      <td class="num">${fmt(r.afn||0)}${r.usd?'<br>'+fmt(r.usd)+' $':''}</td><td></td>
+      <td><button class="btn ghost small" onclick="editLedger(${r.id})">ویرایش</button>
+      <button class="btn ghost small" onclick="deleteLedger(${r.id})">حذف</button></td></tr>`;
+    return `<tr style="background:${PERIOD_COLORS[periodOf[r.id]%PERIOD_COLORS.length]}">
+      <td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td>${esc(r.receiver||'')}</td>
+      <td class="num">${r.afn?fmt(r.afn):''}${r.usd?'<br>'+fmt(r.usd)+' $':''}</td>
+      <td class="num muted">${fmt(running[r.id].afn)}${running[r.id].usd?'<br>'+fmt(running[r.id].usd)+' $':''}</td>
+      <td style="white-space:nowrap"><button class="btn ghost small" onclick="editLedger(${r.id})">ویرایش</button>
+      <button class="btn ghost small" onclick="deleteLedger(${r.id})">حذف</button></td></tr>`;
+  }).join('');
+  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${a.projectId}})">← ${esc(p?p.name:'پروژه')}</button>
+    <h1 style="margin:0">${esc(a.name)}</h1>${a.fatherName?`<span class="muted">ولد ${esc(a.fatherName)}</span>`:''}
+    ${a.role?`<span class="badge">${esc(a.role)}</span>`:''}</div>
+    <div class="stat" style="margin:14px 0">
+      <div class="box"><div class="muted">طلب/کارکرد</div><div class="num">${fmt(a.claimAfn||0)}</div><div class="muted">افغانی${a.claimUsd?' + '+fmt(a.claimUsd)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">جمع بردگی</div><div class="num">${fmt(t.afn)}</div><div class="muted">افغانی${t.usd?' + '+fmt(t.usd)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">باقی</div><div class="num">${fmt(remA)}</div><div class="muted">افغانی${remU||a.claimUsd?' + '+fmt(remU)+' دالر':''}</div></div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn" onclick="editLedger(null)">+ ردیف بردگی</button>
+      <button class="btn ghost" onclick="addSettlement()">✔ تصفیه</button>
+      <button class="btn ghost" onclick="editAccount(${a.id})">ویرایش حساب/طلب</button>
+      <button class="btn ghost" onclick="mergeAccount(${a.id})">ادغام با حساب دیگر</button>
+      <button class="btn ghost" onclick="deleteAccount(${a.id})">حذف کامل حساب</button>
+      <span class="sp"></span>${sortSelect('account')}
+      ${settlements?`<button class="btn ghost small" onclick="showSettled=!showSettled;render()">${showSettled?'پنهان‌کردن بخش تصفیه‌شده':'نمایش بخش تصفیه‌شده'}</button>`:''}
+    </div>
+    <div class="card"><h2>دفتر بردگی</h2>
+    ${display.length?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>گیرنده</th><th class="num">مبلغ</th><th class="num">جمع تا اینجا</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      :'<p class="muted">ردیفی نیست'+(settlements&&!showSettled?' (بخش تصفیه‌شده پنهان است)':'')+'.</p>'}</div>`;
+}
+function editLedger(id,kind){
+  const r=id?byId('ledger',id):{date:jalaliStr(todayJalali()),details:'',receiver:'',afn:0,usd:0};
+  const isSettle=(kind==='settlement')||(r&&r.kind==='settlement');
+  openForm(isSettle?'تصفیه حساب':(id?'ویرایش ردیف':'ردیف بردگی جدید'),[
+    jalaliField,
+    {k:'details',label:isSettle?'جملهٔ تصفیه (به گفتهٔ خودت)':'تفصیلات',type:'textarea'},
+    {k:'receiver',label:'گیرنده'},
+    {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}
+  ],r,out=>{
+    if(id){Object.assign(r,out);persist('ledger',r);}
+    else{
+      const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(view.accountId)).map(x=>x.sort||0));
+      const nr=Object.assign({id:newId(),accountId:view.accountId,kind:isSettle?'settlement':'entry',sort:maxSort+1,deletedAt:null,createdAt:Date.now()},out);
+      DB.ledger.push(nr);persist('ledger',nr);
+    }
+    render();
+  });
+}
+function addSettlement(){editLedger(null,'settlement');}
+async function deleteLedger(id){
+  const r=byId('ledger',id);
+  if(!await confirmModal('حذف ردیف',`<p>ردیف «${esc(r.details||r.date||'')}» (${money(r.afn,r.usd)}) به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
+  r.deletedAt=Date.now();persist('ledger',r);render();
+}
+async function deleteAccount(id){
+  const a=byId('accounts',id),t=accountTotals(id);
+  const n=alive(DB.ledger).filter(r=>String(r.accountId)===String(id)).length;
+  const p=byId('projects',a.projectId);
+  if(!await confirmModal('حذف کامل حساب',`<p>حساب «${esc(a.name)}» در پروژهٔ «${esc(p?p.name:'')}» با ${n} ردیف و جمع بردگی ${money(t.afn,t.usd)} به سطل زباله می‌رود. از سطل قابل برگشت است و بعداً می‌توانی دوباره وارد (ایمپورت) کنی.</p>`,'بله، حذف کن'))return;
+  a.deletedAt=Date.now();persist('accounts',a);go('project',{projectId:a.projectId});
+}
+function mergeAccount(id){
+  const a=byId('accounts',id);
+  const others=alive(DB.accounts).filter(x=>String(x.id)!==String(id));
+  if(!others.length){toast('حساب دیگری برای ادغام نیست');return;}
+  openForm('ادغام حساب',[{k:'target',label:`«${a.name}» به کدام حساب ادغام شود؟`,type:'select',
+    options:others.map(o=>{const p=byId('projects',o.projectId);return{v:o.id,t:o.name+(o.role?' ('+o.role+')':'')+' — '+(p?p.name:'')};})}],
+    {},async out=>{
+      const target=byId('accounts',out.target);
+      const n=alive(DB.ledger).filter(r=>String(r.accountId)===String(id)).length;
+      if(!await confirmModal('تأیید ادغام',`<p>${n} ردیف «${esc(a.name)}» به «${esc(target.name)}» منتقل و طلب‌هایشان جمع می‌شود. حساب «${esc(a.name)}» به سطل زباله می‌رود.</p>`,'بله، ادغام کن'))return;
+      const moved=[];
+      DB.ledger.forEach(r=>{if(String(r.accountId)===String(id)){r.accountId=target.id;moved.push(r);}});
+      target.claimAfn=(Number(target.claimAfn)||0)+(Number(a.claimAfn)||0);
+      target.claimUsd=(Number(target.claimUsd)||0)+(Number(a.claimUsd)||0);
+      a.deletedAt=Date.now();
+      await persistMany('ledger',moved);persist('accounts',target);persist('accounts',a);
+      toast('ادغام انجام شد ✅');go('account',{projectId:target.projectId,accountId:target.id});
+    },'ادامه');
+}
+
+/* ================= Expenses ================= */
+function viewExpenses(){
+  const p=byId('projects',view.projectId)||currentProject();
+  if(!p)return viewProjects();
+  view.projectId=p.id;
+  let list=projectExpenses(p.id);
+  const total=expenseTotals(list);
+  if(expQuery){const q=normFa(expQuery);list=list.filter(e=>normFa((e.details||'')+' '+(e.invoiceNote||'')+' '+(e.date||'')).includes(q));}
+  const mode=sortMode['expenses']||'newest';
+  const groups={};
+  for(const e of list){
+    const j=parseJalali(e.date);
+    const mk=j?j.jy+'/'+j.jm:'بدون تاریخ';
+    const dk=j?jalaliStr(j):'بدون تاریخ';
+    groups[mk]=groups[mk]||{};groups[mk][dk]=groups[mk][dk]||[];groups[mk][dk].push(e);
+  }
+  const monthKeys=Object.keys(groups).sort((a,b)=>{
+    const ka=a==='بدون تاریخ'?-1:jalaliKey(a+'/1'),kb=b==='بدون تاریخ'?-1:jalaliKey(b+'/1');
+    return mode==='newest'?kb-ka:ka-kb;
+  });
+  if(expandedMonths.size===0&&monthKeys.length)expandedMonths.add(monthKeys[0]);
+  const html=monthKeys.map(mk=>{
+    const days=groups[mk];
+    const mList=Object.values(days).flat();const mTot=expenseTotals(mList);
+    const j=parseJalali(mk+'/1');
+    const title=j?MONTHS[j.jm-1]+' '+j.jy:'بدون تاریخ معتبر';
+    const open=expandedMonths.has(mk)||!!expQuery;
+    let body='';
+    if(open){
+      const dayKeys=Object.keys(days).sort((a,b)=>mode==='newest'?jalaliKey(b)-jalaliKey(a):jalaliKey(a)-jalaliKey(b));
+      body=dayKeys.map(dk=>{
+        const dList=sortRows(days[dk],'expenses');const dTot=expenseTotals(dList);
+        return `<div class="day-head">${esc(jalaliLabel(dk))} — جمع روز: ${money(dTot.afn,dTot.usd)}</div>
+        <div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>یادداشت فاکتور</th><th class="num">افغانی</th><th class="num">دالر</th><th></th></tr></thead><tbody>
+        ${dList.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date||'')}</td><td>${esc(e.details||'')}</td><td>${esc(e.invoiceNote||'')}</td>
+          <td class="num">${e.afn?fmt(e.afn):''}</td><td class="num">${e.usd?fmt(e.usd):''}</td>
+          <td style="white-space:nowrap"><button class="btn ghost small" onclick="editExpense(${e.id})">ویرایش</button>
+          <button class="btn ghost small" onclick="deleteExpense(${e.id})">حذف</button></td></tr>`).join('')}
+        </tbody></table></div>`;
+      }).join('');
+    }
+    return `<div class="card"><div class="month-head" onclick="toggleMonth('${mk}')">
+      <h2 style="margin:0">${open?'▾':'▸'} ${esc(title)}</h2><span class="badge">${mList.length} ردیف</span>
+      <span class="sp"></span><b>جمع ماه: ${money(mTot.afn,mTot.usd)}</b></div>${body}</div>`;
+  }).join('');
+  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">مصارف</h1></div>
+    <div class="stat" style="margin:14px 0">
+      <div class="box"><div class="muted">جمع کل مصارف (حساب‌ها شامل نیست)</div><div class="num">${fmt(total.afn)}</div><div class="muted">افغانی${total.usd?' + '+fmt(total.usd)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">ردیف‌ها</div><div class="num">${fmt(projectExpenses(p.id).length)}</div></div>
+    </div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="editExpense(null)">+ مصرف جدید</button>
+      <input id="expSearch" style="flex:1 1 180px" placeholder="جستجو در مصارف…" value="${esc(expQuery)}" oninput="expQuery=this.value;render();const i=document.getElementById('expSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      ${sortSelect('expenses')}</div>
+    ${html||'<div class="card">مصرفی نیست.</div>'}`;
+}
+function toggleMonth(mk){expandedMonths.has(mk)?expandedMonths.delete(mk):expandedMonths.add(mk);render();}
+function editExpense(id){
+  const e=id?byId('expenses',id):{date:jalaliStr(todayJalali()),details:'',invoiceNote:'',afn:0,usd:0};
+  openForm(id?'ویرایش مصرف':'مصرف جدید',[jalaliField,
+    {k:'details',label:'تفصیلات',type:'textarea'},{k:'invoiceNote',label:'یادداشت فاکتور'},
+    {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}],e,out=>{
+    if(id){Object.assign(e,out);persist('expenses',e);}
+    else{const ne=Object.assign({id:newId(),projectId:view.projectId,kind:'entry',sort:Date.now()%100000000,deletedAt:null,createdAt:Date.now()},out);
+      DB.expenses.push(ne);persist('expenses',ne);}
+    render();
+  });
+}
+async function deleteExpense(id){
+  const e=byId('expenses',id);
+  if(!await confirmModal('حذف مصرف',`<p>«${esc(e.details||e.date||'')}» (${money(e.afn,e.usd)}) به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
+  e.deletedAt=Date.now();persist('expenses',e);render();
+}
+
+/* ================= Latest expenses ================= */
+function viewLatest(){
+  const p=byId('projects',view.projectId)||currentProject();
+  if(!p)return viewProjects();
+  view.projectId=p.id;
+  const today=todayJalali(),tk=jalaliKey(jalaliStr(today));
+  const wkStart=jalaliWeekStart(today),wkEnd=addJalaliDays(wkStart,6);
+  let fromK,toK,label;
+  if(latestRange==='today'){fromK=toK=tk;label='امروز — '+jalaliLabel(jalaliStr(today));}
+  else if(latestRange==='week'){fromK=jalaliKey(jalaliStr(wkStart));toK=jalaliKey(jalaliStr(wkEnd));label='این هفته (شنبه تا جمعه) — '+jalaliLabel(jalaliStr(wkStart))+' تا '+jalaliLabel(jalaliStr(wkEnd));}
+  else{fromK=today.jy*10000+today.jm*100+1;toK=today.jy*10000+today.jm*100+31;label='این ماه — '+MONTHS[today.jm-1]+' '+today.jy;}
+  const inRange=d=>{const k=jalaliKey(d);return k>=fromK&&k<=toK;};
+  const exp=projectExpenses(p.id).filter(e=>inRange(e.date)).map(e=>({date:e.date,details:e.details,afn:e.afn,usd:e.usd,src:'بخش مصارف',createdAt:e.createdAt,sort:e.sort,id:e.id}));
+  const accIds=new Set(alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id)).map(a=>String(a.id)));
+  const led=alive(DB.ledger).filter(r=>r.kind!=='settlement'&&accIds.has(String(r.accountId))&&inRange(r.date))
+    .map(r=>{const a=byId('accounts',r.accountId);return{date:r.date,details:r.details,afn:r.afn,usd:r.usd,src:'حساب '+(a?a.name:''),createdAt:r.createdAt,sort:r.sort,id:r.id};});
+  const all=sortRows(exp.concat(led),'latest');
+  const eTot=expenseTotals(exp),lTot=expenseTotals(led);
+  const btn=(k,t)=>`<button class="btn ${latestRange===k?'':'ghost'} small" onclick="latestRange='${k}';render()">${t}</button>`;
+  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">آخرین مصارف</h1></div>
+    <div class="row" style="margin:14px 0">${btn('today','امروز')}${btn('week','این هفته')}${btn('month','این ماه')}<span class="sp"></span>${sortSelect('latest')}</div>
+    <p class="muted">${esc(label)}</p>
+    <div class="stat" style="margin-bottom:14px">
+      <div class="box"><div class="muted">جمع بخش مصارف</div><div class="num">${fmt(eTot.afn)}</div><div class="muted">افغانی${eTot.usd?' + '+fmt(eTot.usd)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">جمع بردگی حساب‌ها (جدا)</div><div class="num">${fmt(lTot.afn)}</div><div class="muted">افغانی${lTot.usd?' + '+fmt(lTot.usd)+' دالر':''}</div></div>
+    </div>
+    <div class="card">${all.length?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>در کدام بخش/حساب</th><th class="num">افغانی</th><th class="num">دالر</th></tr></thead><tbody>
+      ${all.map(r=>`<tr><td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td><span class="badge">${esc(r.src)}</span></td>
+      <td class="num">${r.afn?fmt(r.afn):''}</td><td class="num">${r.usd?fmt(r.usd):''}</td></tr>`).join('')}
+      </tbody></table></div>`:'<p class="muted">در این بازه ردیفی نیست.</p>'}</div>`;
+}
+
+/* ================= Attendance ================= */
+function weekRows(wid){return alive(DB.rows).filter(r=>String(r.weekId)===String(wid)).sort((a,b)=>(a.sort||0)-(b.sort||0));}
+function rowCalc(r){
+  const days=JSON.parse(r.daysJson||'[]');
+  const dc=r.daysOverride!=null?Number(r.daysOverride):daysCount(days);
+  const work=dc*(Number(r.dailyRate)||0)+(Number(r.overtime)||0);
+  const total=(Number(r.prevRemaining)||0)+work;
+  const remaining=total-(Number(r.taken)||0);
+  return{days:days,dc:dc,work:work,total:total,remaining:remaining};
+}
+function viewAttendance(){
+  const p=byId('projects',view.projectId)||currentProject();
+  if(!p)return viewProjects();
+  view.projectId=p.id;
+  const weeks=alive(DB.weeks).filter(w=>String(w.projectId)===String(p.id))
+    .sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate)||(b.sort||0)-(a.sort||0));
+  const mode=sortMode['attendance']||'newest';
+  if(mode==='oldest'||mode==='date')weeks.reverse();
+  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">حاضری هفتگی</h1>
+    <span class="sp"></span>${sortSelect('attendance')}</div>
+    <div class="row" style="margin:14px 0"><button class="btn" onclick="editWeek(null)">+ هفتهٔ جدید</button>
+    ${weeks.length?`<button class="btn ghost" onclick="newWeekFromPrev()">هفتهٔ بعد از روی آخرین هفته</button>`:''}</div>
+    ${weeks.length?weeks.map(w=>{
+      const rs=weekRows(w.id);
+      let totWork=0,totTaken=0,totRem=0;
+      rs.forEach(r=>{const c=rowCalc(r);totWork+=c.work;totTaken+=Number(r.taken)||0;totRem+=c.remaining;});
+      return `<div class="card"><div class="row"><h2 style="margin:0">${esc(w.title||'هفتهٔ حاضری')}</h2>
+        <span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span><span class="badge">${rs.length} کارگر</span><span class="sp"></span>
+        <button class="btn small" onclick="go('week',{projectId:${p.id},weekId:${w.id}})">باز کردن</button></div>
+        <p class="muted">کارکرد هفته: ${fmt(totWork)} افغانی | بردگی هفته: ${fmt(totTaken)} | باقی: ${fmt(totRem)}</p>
+        <div class="row"><button class="btn ghost small" onclick="editWeek(${w.id})">ویرایش هفته</button>
+        <button class="btn ghost small" onclick="deleteWeek(${w.id})">حذف هفته</button></div></div>`;
+    }).join(''):'<div class="card">هنوز هفتهٔ حاضری نیست.</div>'}`;
+}
+function editWeek(id){
+  const today=todayJalali(),start=jalaliWeekStart(today);
+  const w=id?byId('weeks',id):{title:'',fromDate:jalaliStr(start),toDate:jalaliStr(addJalaliDays(start,6))};
+  openForm(id?'ویرایش هفته':'هفتهٔ حاضری جدید',[
+    {k:'title',label:'عنوان هفته'},{k:'fromDate',label:'از تاریخ (شمسی)'},{k:'toDate',label:'تا تاریخ (شمسی)'}
+  ],w,out=>{
+    if(id){Object.assign(w,out);persist('weeks',w);render();}
+    else{const nw={id:newId(),projectId:view.projectId,title:out.title||null,fromDate:out.fromDate,toDate:out.toDate,
+      columnsJson:'[]',labelsJson:'{}',sort:Date.now()%100000000,deletedAt:null};
+      DB.weeks.push(nw);persist('weeks',nw);go('week',{projectId:view.projectId,weekId:nw.id});}
+  });
+}
+async function deleteWeek(id){
+  const w=byId('weeks',id);
+  if(!await confirmModal('حذف هفته',`<p>هفتهٔ «${esc(w.title||w.fromDate||'')}» با ${weekRows(id).length} کارگر به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
+  w.deletedAt=Date.now();persist('weeks',w);render();
+}
+function newWeekFromPrev(){
+  const p=currentProject();
+  const weeks=alive(DB.weeks).filter(w=>String(w.projectId)===String(p.id)).sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate));
+  if(!weeks.length){toast('هفتهٔ قبلی نیست');return;}
+  const src=weeks[0],rs=weekRows(src.id);
+  const from=parseJalali(src.fromDate),to=parseJalali(src.toDate);
+  const nf=from?jalaliStr(addJalaliDays(from,7)):'',nt=to?jalaliStr(addJalaliDays(to,7)):'';
+  openModal(`<h2>هفتهٔ جدید از روی هفتهٔ قبلی</h2>
+    <p class="muted">از «${esc(src.title||src.fromDate||'')}» — کارگران انتخاب‌شده منتقل می‌شوند و باقی هفتهٔ قبل، «باقی قبلی» هفتهٔ جدید می‌شود. تیک هر که نمی‌خواهی را بردار.</p>
+    <div class="frow"><div class="field"><label>از تاریخ</label><input id="nwFrom" value="${esc(nf)}"></div>
+    <div class="field"><label>تا تاریخ</label><input id="nwTo" value="${esc(nt)}"></div></div>
+    <div style="max-height:40vh;overflow:auto">${rs.map((r,i)=>`<label class="checkline" style="padding:6px 0">
+      <input type="checkbox" class="nwWorker" value="${r.id}" checked> ${esc(r.name)}${r.fatherName?' ولد '+esc(r.fatherName):''}
+      <span class="muted">باقی: ${fmt(rowCalc(r).remaining)}</span></label>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="nwGo">ساخت هفتهٔ جدید</button>
+    <button class="btn ghost" onclick="closeModal()">لغو</button></div>`);
+  $('#nwGo').onclick=async()=>{
+    const chosen=[...document.querySelectorAll('.nwWorker:checked')].map(x=>byId('rows',x.value));
+    const nw={id:newId(),projectId:p.id,title:null,fromDate:toLatin($('#nwFrom').value.trim()),toDate:toLatin($('#nwTo').value.trim()),
+      columnsJson:src.columnsJson||'[]',labelsJson:src.labelsJson||'{}',sort:Date.now()%100000000,deletedAt:null};
+    DB.weeks.push(nw);
+    const newRows=chosen.map((r,i)=>({id:newId(),weekId:nw.id,name:r.name,fatherName:r.fatherName,
+      daysJson:JSON.stringify([null,null,null,null,null,null,null]),dailyRate:r.dailyRate,taken:0,
+      prevRemaining:rowCalc(r).remaining,overtime:0,status:'باقی',note:null,extraJson:r.extraJson||'{}',
+      daysOverride:null,weekOverride:null,archived:0,sort:i+1,deletedAt:null}));
+    DB.rows.push(...newRows);
+    closeModal();await persist('weeks',nw);await persistMany('rows',newRows);
+    toast('هفتهٔ جدید ساخته شد ✅');go('week',{projectId:p.id,weekId:nw.id});
+  };
+}
+function dayMark(v){
+  const n=Number(v);
+  if(v==null||v===''||!isFinite(n))return '<span class="muted">—</span>';
+  if(n>=1)return '<span style="color:var(--green);font-weight:900">✔</span>';
+  if(n>0)return '<span style="color:#ffb43c;font-weight:900">◐</span>';
+  return '<span style="color:var(--red);font-weight:900">✘</span>';
+}
+function viewWeek(){
+  const w=byId('weeks',view.weekId);
+  if(!w)return viewAttendance();
+  const p=byId('projects',w.projectId);
+  const rs=weekRows(w.id);
+  let tWork=0,tTaken=0,tRem=0;
+  const rows=rs.map((r,i)=>{
+    const c=rowCalc(r);tWork+=c.work;tTaken+=Number(r.taken)||0;tRem+=c.remaining;
+    const settled=c.remaining<=0;
+    return `<tr><td>${i+1}</td><td><b>${esc(r.name)}</b>${r.fatherName?'<div class="muted">ولد '+esc(r.fatherName)+'</div>':''}</td>
+      ${WEEKDAYS.map((d,di)=>`<td style="text-align:center" title="${d}">${dayMark(c.days[di])}</td>`).join('')}
+      <td class="num">${fmt(r.dailyRate||0)}</td><td class="num">${fmt(c.dc)}</td>
+      <td class="num">${fmt(c.work)}</td><td class="num">${fmt(r.prevRemaining||0)}</td>
+      <td class="num">${fmt(c.total)}</td><td class="num">${fmt(r.taken||0)}</td>
+      <td class="num"><b>${fmt(c.remaining)}</b></td>
+      <td><span class="badge ${settled?'green':'red'}">${settled?'تصفیه شد':'باقی'}</span></td>
+      <td style="white-space:nowrap"><button class="btn ghost small" onclick="editRow(${r.id})">ویرایش</button>
+      <button class="btn ghost small" onclick="deleteRow(${r.id})">حذف</button></td></tr>`;
+  }).join('');
+  return `<div class="row"><button class="btn ghost small" onclick="go('attendance',{projectId:${w.projectId}})">← حاضری</button>
+    <h1 style="margin:0">${esc(w.title||'هفتهٔ حاضری')}</h1><span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span>
+    <span class="muted">${esc(p?p.name:'')}</span></div>
+    <div class="stat" style="margin:14px 0">
+      <div class="box"><div class="muted">کارکرد هفته</div><div class="num">${fmt(tWork)}</div><div class="muted">افغانی</div></div>
+      <div class="box"><div class="muted">بردگی هفته</div><div class="num">${fmt(tTaken)}</div><div class="muted">افغانی</div></div>
+      <div class="box"><div class="muted">باقی</div><div class="num">${fmt(tRem)}</div><div class="muted">افغانی</div></div>
+    </div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="editRow(null)">+ کارگر</button>
+    <button class="btn ghost" onclick="editWeek(${w.id})">ویرایش هفته</button></div>
+    <div class="card">${rs.length?`<div class="tablewrap"><table style="min-width:1100px"><thead><tr>
+      <th>#</th><th>نام و نام پدر</th>${WEEKDAYS.map(d=>`<th>${d}</th>`).join('')}
+      <th class="num">روزمزد</th><th class="num">روزها</th><th class="num">کارکرد هفته</th><th class="num">باقی قبلی</th>
+      <th class="num">جمع</th><th class="num">بردگی</th><th class="num">باقی</th><th>وضعیت</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`:'<p class="muted">کارگری در این هفته نیست.</p>'}</div>`;
+}
+function editRow(id){
+  const r=id?byId('rows',id):{name:'',fatherName:'',dailyRate:0,prevRemaining:0,taken:0,overtime:0,note:''};
+  const days=id?JSON.parse(r.daysJson||'[]'):[null,null,null,null,null,null,null];
+  const dayFields=WEEKDAYS.map((d,i)=>({k:'day'+i,label:d,type:'select',options:[
+    {v:'',t:'—'},{v:'1',t:'✔ حاضر'},{v:'0.5',t:'◐ نیم‌روز'},{v:'0',t:'✘ غایب'}]}));
+  const init=Object.assign({},r);
+  WEEKDAYS.forEach((d,i)=>{const v=days[i];init['day'+i]=v==null?'':(Number(v)>=1?'1':(Number(v)>0?'0.5':'0'));});
+  openForm(id?'ویرایش کارگر':'کارگر جدید',[
+    {k:'name',label:'نام'},{k:'fatherName',label:'نام پدر'},
+    ...dayFields,
+    {k:'dailyRate',label:'روزمزد (افغانی)',type:'number'},
+    {k:'overtime',label:'اضافه‌کاری (افغانی)',type:'number'},
+    {k:'prevRemaining',label:'باقی قبلی',type:'number'},
+    {k:'taken',label:'بردگی این هفته',type:'number'},
+    {k:'note',label:'یادداشت'}
+  ],init,out=>{
+    if(!out.name){toast('نام لازم است');return;}
+    const nd=WEEKDAYS.map((d,i)=>out['day'+i]===''?null:Number(out['day'+i]));
+    const data={name:out.name,fatherName:out.fatherName,dailyRate:out.dailyRate,overtime:out.overtime,
+      prevRemaining:out.prevRemaining,taken:out.taken,note:out.note||null,daysJson:JSON.stringify(nd)};
+    if(id){Object.assign(r,data);r.status=rowCalc(r).remaining<=0?'تصفیه شد':'باقی';persist('rows',r);}
+    else{const nr=Object.assign({id:newId(),weekId:view.weekId,status:'باقی',extraJson:'{}',daysOverride:null,
+      weekOverride:null,archived:0,sort:weekRows(view.weekId).length+1,deletedAt:null},data);
+      nr.status=rowCalc(nr).remaining<=0?'تصفیه شد':'باقی';
+      DB.rows.push(nr);persist('rows',nr);}
+    render();
+  });
+}
+async function deleteRow(id){
+  const r=byId('rows',id);
+  if(!await confirmModal('حذف کارگر',`<p>«${esc(r.name)}» از این هفته به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
+  r.deletedAt=Date.now();persist('rows',r);render();
+}
+
+/* ================= Import ================= */
+const HEADER_KEYS={
+  date:['تاریخ','date'],details:['تفصیلات','تفصيلات','شرح','بابت','details','description'],
+  afn:['افغانی','مبلغ','بردگی','مصرف','amount','afn'],usd:['دالر','دالار','usd','$'],
+  receiver:['گیرنده','گیرنده پول','receiver'],name:['نام','نام شخص','کارگر','name'],
+  father:['نام پدر','ولد','father'],dailyRate:['روزمزد','مزد روزانه','daily'],taken:['بردگی هفته','گرفته'],
+  prev:['باقی قبلی','باقی گذشته'],invoice:['فاکتور','invoice']
+};
+function guessMapping(headers){
+  const map={};
+  headers.forEach((h,i)=>{
+    const hn=normFa(h);
+    for(const k in HEADER_KEYS){
+      if(map[k]!=null)continue;
+      if(HEADER_KEYS[k].some(w=>hn===normFa(w)||hn.includes(normFa(w)))){map[k]=i;break;}
+    }
+  });
+  return map;
+}
+function guessType(name,headers){
+  const hay=normFa(name+' '+headers.join(' '));
+  if(/حاضری|روزمزد|نام پدر/.test(hay))return'attendance';
+  if(/مصارف|مصرف|بیلانس|بيلانس/.test(hay))return'expenses';
+  return'account';
+}
+function cellDate(v){
+  if(v==null||v==='')return'';
+  if(v instanceof Date)return jalaliStr(gregToJalali(v.getFullYear(),v.getMonth()+1,v.getDate()));
+  if(typeof v==='number'){const j=excelSerialToJalali(v);return j?jalaliStr(j):'';}
+  const s=toLatin(String(v)).trim();
+  const j=parseJalali(s);if(j)return jalaliStr(j);
+  const g=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(g)return jalaliStr(gregToJalali(+g[1],+g[2],+g[3]));
+  return s;
+}
+function sheetToPart(name,aoa){
+  /* find header row: first row with >=2 non-empty text cells */
+  let hi=aoa.findIndex(r=>r&&r.filter(c=>c!=null&&String(c).trim()!=='').length>=2&&r.some(c=>typeof c==='string'&&/[^\d\s\/.\-]/.test(c)));
+  if(hi<0)hi=0;
+  const headers=(aoa[hi]||[]).map((c,i)=>c==null||String(c).trim()===''?'ستون '+(i+1):String(c).trim());
+  const rows=aoa.slice(hi+1).filter(r=>r&&r.some(c=>c!=null&&String(c).trim()!==''));
+  const type=guessType(name,headers);
+  return{name:name,headers:headers,rows:rows,include:true,destType:type,destId:'',map:guessMapping(headers),newName:name};
+}
+async function parseImportFile(file){
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const parts=[];
+  if(ext==='xlsx'||ext==='xls'||ext==='csv'){
+    if(!window.XLSX)throw new Error('کتابخانهٔ اکسل بارگذاری نشد؛ اینترنت را بررسی کن');
+    const buf=await file.arrayBuffer();
+    const wb=XLSX.read(buf,{type:'array',cellFormula:true,cellDates:true});
+    for(const sn of wb.SheetNames){
+      const ws=wb.Sheets[sn];
+      /* compute formula cells lacking cached values */
+      for(const addr in ws){const c=ws[addr];if(c&&c.f&&c.v==null){try{c.v=parseAmount(c.f.replace(/^[=+]/,''));}catch(e){}}}
+      const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+      if(aoa.length)parts.push(sheetToPart(sn,aoa));
+    }
+  }else if(ext==='docx'){
+    if(!window.mammoth)throw new Error('کتابخانهٔ ورد بارگذاری نشد');
+    const buf=await file.arrayBuffer();
+    const res=await mammoth.convertToHtml({arrayBuffer:buf});
+    const doc=new DOMParser().parseFromString(res.value,'text/html');
+    const tables=doc.querySelectorAll('table');
+    if(!tables.length)throw new Error('در فایل ورد جدولی پیدا نشد');
+    tables.forEach((t,i)=>{
+      const aoa=[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));
+      parts.push(sheetToPart('جدول '+(i+1),aoa));
+    });
+  }else if(ext==='pdf'){
+    if(!window.pdfjsLib)throw new Error('کتابخانهٔ PDF بارگذاری نشد');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    const aoa=[];
+    for(let pn=1;pn<=pdf.numPages;pn++){
+      const page=await pdf.getPage(pn);
+      const tc=await page.getTextContent();
+      const lines={};
+      for(const it of tc.items){
+        const y=Math.round(it.transform[5]/4)*4;
+        lines[y]=lines[y]||[];lines[y].push({x:it.transform[4],s:it.str});
+      }
+      Object.keys(lines).sort((a,b)=>b-a).forEach(y=>{
+        const cells=lines[y].sort((a,b)=>b.x-a.x).map(o=>o.s.trim()).filter(Boolean);
+        if(cells.length)aoa.push(cells);
+      });
+    }
+    if(!aoa.length)throw new Error('از PDF متنی خوانده نشد (شاید اسکن‌شده است)');
+    parts.push(sheetToPart(file.name,aoa));
+  }else throw new Error('قالب فایل پشتیبانی نمی‌شود: '+ext);
+  return parts;
+}
+function partTotals(part){
+  let afn=0,usd=0;
+  for(const r of part.rows){
+    if(part.map.afn!=null)afn+=parseAmount(r[part.map.afn]);
+    if(part.map.usd!=null)usd+=parseAmount(r[part.map.usd]);
+  }
+  return{afn:afn,usd:usd};
+}
+function viewImport(){
+  const p=currentProject();
+  if(!importParts){
+    return `<h1>واردات فایل</h1><div class="card">
+      <p style="line-height:2">فایل اکسل، CSV، ورد (docx) یا PDF را انتخاب کن. اول هر بخش جدا نمایش داده می‌شود؛ انتخاب می‌کنی کدام بخش اضافه شود و به کجا برود. <b>هیچ چیزی بدون تأیید نهایی تو ذخیره نمی‌شود.</b></p>
+      <input type="file" id="impFile" accept=".xlsx,.xls,.csv,.docx,.pdf">
+      <div class="row" style="margin-top:14px"><button class="btn" onclick="startImport()">خواندن و تفکیک فایل</button></div>
+      <p class="muted">پروژهٔ مقصد: ${esc(p?p.name:'—')}</p></div>`;
+  }
+  const accs=alive(DB.accounts);
+  const selCount=importParts.filter(x=>x.include).length;
+  const selRows=importParts.filter(x=>x.include).reduce((s,x)=>s+x.rows.length,0);
+  const mapField=(pi,k,label)=>{
+    const part=importParts[pi];
+    return `<div class="field"><label>${label}</label><select onchange="importParts[${pi}].map['${k}']=this.value===''?null:+this.value;render()">
+      <option value="">— ندارد —</option>
+      ${part.headers.map((h,i)=>`<option value="${i}" ${part.map[k]===i?'selected':''}>${esc(h)}${part.rows[0]?' (نمونه: '+esc(String(part.rows[0][i]==null?'':part.rows[0][i]).slice(0,24))+')':''}</option>`).join('')}
+      </select></div>`;
+  };
+  const partsHtml=importParts.map((part,pi)=>{
+    const t=partTotals(part);
+    const warn=part.map.afn==null&&part.map.details==null&&part.map.name==null;
+    return `<div class="card ${part.include?'':'part-off'}">
+      <div class="row"><label class="checkline"><input type="checkbox" ${part.include?'checked':''} onchange="importParts[${pi}].include=this.checked;render()">
+      <b>اضافه شود</b></label><h2 style="margin:0">${esc(part.name)}</h2>
+      <span class="badge">${part.rows.length} ردیف</span>
+      <span class="badge">جمع: ${money(t.afn,t.usd)}</span>
+      ${part.include?'':'<span class="badge red">اضافه نمی‌شود</span>'}
+      <span class="sp"></span>
+      <label class="checkline"><input type="checkbox" class="mergePick" value="${pi}"> برای ادغام</label></div>
+      ${warn?'<div class="banner warn" style="margin-top:10px">ستون مبلغ/تفصیلات/نام شناخته نشد؛ از فهرست‌های زیر خودت انتخاب کن، وگرنه این بخش خالی وارد می‌شود.</div>':''}
+      <div class="frow" style="margin-top:12px">
+        <div class="field"><label>به کجا اضافه شود؟</label>
+          <select ${part.include?'':'disabled'} onchange="importParts[${pi}].destType=this.value;render()">
+            <option value="account" ${part.destType==='account'?'selected':''}>حساب موجود</option>
+            <option value="newAccount" ${part.destType==='newAccount'?'selected':''}>حساب جدید</option>
+            <option value="expenses" ${part.destType==='expenses'?'selected':''}>بخش مصارف</option>
+            <option value="attendance" ${part.destType==='attendance'?'selected':''}>حاضری (هفتهٔ جدید)</option>
+            <option value="skip" ${part.destType==='skip'?'selected':''}>اضافه نشود</option>
+          </select></div>
+        ${part.destType==='account'?`<div class="field"><label>کدام حساب؟</label>
+          <select onchange="importParts[${pi}].destId=this.value">
+            <option value="">— انتخاب کن —</option>
+            ${accs.map(a=>{const pr=byId('projects',a.projectId);return`<option value="${a.id}" ${String(part.destId)===String(a.id)?'selected':''}>${esc(a.name)}${a.role?' ('+esc(a.role)+')':''} — ${esc(pr?pr.name:'')}</option>`;}).join('')}
+          </select></div>`:''}
+        ${part.destType==='newAccount'?`<div class="field"><label>نام حساب جدید</label>
+          <input value="${esc(part.newName)}" onchange="importParts[${pi}].newName=this.value"></div>`:''}
+      </div>
+      ${part.destType==='expenses'&&part.include?'<div class="banner warn">هشدار: این بخش به مصارف می‌رود و در جمع مصارف حساب می‌شود. اگر حساب یک شخص است، مقصد را حساب انتخاب کن.</div>':''}
+      <details><summary style="cursor:pointer;color:var(--gold);font-weight:700">تطبیق ستون‌ها و پیش‌نمایش</summary>
+        <div class="frow" style="margin-top:10px">
+          ${mapField(pi,'date','ستون تاریخ')}${mapField(pi,'details','ستون تفصیلات')}
+          ${mapField(pi,'afn','ستون مبلغ افغانی')}${mapField(pi,'usd','ستون مبلغ دالر')}
+          ${mapField(pi,'receiver','ستون گیرنده')}${mapField(pi,'name','ستون نام شخص')}
+          ${mapField(pi,'father','ستون نام پدر')}${mapField(pi,'dailyRate','ستون روزمزد')}
+        </div>
+        <div class="tablewrap"><table><thead><tr>${part.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${part.rows.slice(0,5).map(r=>`<tr>${part.headers.map((h,i)=>`<td>${esc(r[i]==null?'':String(r[i]).slice(0,60))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      </details></div>`;
+  }).join('');
+  return `<h1>تفکیک حساب‌های واردشده</h1>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn ghost small" onclick="importParts.forEach(x=>x.include=true);render()">همه اضافه شود</button>
+      <button class="btn ghost small" onclick="importParts.forEach(x=>x.include=false);render()">هیچ‌کدام</button>
+      <button class="btn ghost small" onclick="quickImport('one')">همهٔ فایل در یک حساب جدید</button>
+      <button class="btn ghost small" onclick="quickImport('many')">همه در چند حساب جدا</button>
+      <button class="btn ghost small" onclick="mergeParts()">ادغام بخش‌های تیک‌خورده</button>
+      <span class="badge">${selCount} بخش / ${selRows} ردیف انتخاب شده</span>
+    </div>
+    <label class="checkline" style="margin-bottom:12px"><input type="checkbox" ${importDupSkip?'checked':''} onchange="importDupSkip=this.checked">
+      ردیف‌های تکراری (تاریخ+تفصیلات+مبلغ یکسان با موجود) رد شود</label>
+    ${partsHtml}
+    <div class="row"><button class="btn" onclick="confirmImport()">بررسی نهایی و تأیید واردات</button>
+    <button class="btn ghost" onclick="importParts=null;render()">لغو واردات</button></div>`;
+}
+async function startImport(){
+  const f=$('#impFile').files[0];
+  if(!f){toast('اول فایل را انتخاب کن');return;}
+  toast('در حال خواندن فایل…');
+  try{importParts=await parseImportFile(f);render();}
+  catch(e){toast('خطا: '+e.message);}
+}
+function quickImport(mode){
+  if(mode==='one'){
+    const allRows=importParts.flatMap(p=>p.rows);
+    const first=importParts[0];
+    importParts=[{name:'همهٔ فایل',headers:first.headers,rows:allRows,include:true,destType:'newAccount',destId:'',map:first.map,newName:'حساب واردشده'}];
+  }else{
+    importParts.forEach(p=>{p.include=true;if(p.destType==='skip')p.destType='newAccount';});
+  }
+  render();
+}
+function mergeParts(){
+  const picks=[...document.querySelectorAll('.mergePick:checked')].map(x=>+x.value);
+  if(picks.length<2){toast('حداقل دو بخش را برای ادغام تیک بزن');return;}
+  const first=importParts[picks[0]];
+  const merged={name:picks.map(i=>importParts[i].name).join(' + '),headers:first.headers,
+    rows:picks.flatMap(i=>importParts[i].rows),include:true,destType:first.destType,destId:first.destId,
+    map:first.map,newName:first.newName};
+  importParts=importParts.filter((p,i)=>!picks.includes(i));
+  importParts.unshift(merged);render();
+}
+function rowKey(date,details,afn,usd){return normKey(date+'|'+details)+'|'+afn+'|'+usd;}
+async function confirmImport(){
+  const p=currentProject();
+  if(!p){toast('پروژه‌ای نیست');return;}
+  const chosen=importParts.filter(x=>x.include&&x.destType!=='skip');
+  if(!chosen.length){toast('بخشی برای اضافه‌شدن انتخاب نشده');return;}
+  for(const part of chosen){
+    if(part.destType==='account'&&!part.destId){toast('برای بخش «'+part.name+'» حساب مقصد را انتخاب کن');return;}
+    if(part.map.afn==null&&part.map.details==null&&part.map.name==null){
+      toast('بخش «'+part.name+'» ستون شناخته‌شده ندارد؛ اول تطبیق ستون‌ها را کامل کن');return;}
+  }
+  const excluded=importParts.filter(x=>!x.include||x.destType==='skip');
+  const destName=part=>part.destType==='expenses'?'بخش مصارف پروژهٔ '+p.name
+    :part.destType==='attendance'?'هفتهٔ حاضری جدید'
+    :part.destType==='newAccount'?'حساب جدید «'+part.newName+'»'
+    :'حساب «'+(byId('accounts',part.destId)||{}).name+'»';
+  const summary=chosen.map(part=>{const t=partTotals(part);
+    return `<li>«${esc(part.name)}» — ${part.rows.length} ردیف، جمع ${money(t.afn,t.usd)} ← ${esc(destName(part))}</li>`;}).join('');
+  const ok=await confirmModal('چه چیزی به کجا اضافه می‌شود؟',
+    `<ul style="line-height:2">${summary}</ul>
+     ${excluded.length?`<p><b>اضافه نمی‌شود:</b> ${excluded.map(x=>esc(x.name)).join('، ')}</p>`:''}
+     ${importDupSkip?'<p class="muted">ردیف‌های تکراری رد می‌شود.</p>':''}`,'بله، وارد کن');
+  if(!ok)return;
+  let added=0,skipped=0;
+  for(const part of chosen){
+    const get=(r,k)=>part.map[k]!=null?r[part.map[k]]:null;
+    if(part.destType==='attendance'){
+      const nw={id:newId(),projectId:p.id,title:part.name,fromDate:jalaliStr(jalaliWeekStart(todayJalali())),
+        toDate:jalaliStr(addJalaliDays(jalaliWeekStart(todayJalali()),6)),columnsJson:'[]',labelsJson:'{}',
+        sort:Date.now()%100000000,deletedAt:null};
+      DB.weeks.push(nw);await persist('weeks',nw);
+      const newRows=[];
+      part.rows.forEach((r,i)=>{
+        const name=get(r,'name')||get(r,'details');if(!name||String(name).trim()===''){skipped++;return;}
+        newRows.push({id:newId(),weekId:nw.id,name:String(name).trim(),
+          fatherName:get(r,'father')?String(get(r,'father')).trim():'',
+          daysJson:JSON.stringify([null,null,null,null,null,null,null]),
+          dailyRate:parseAmount(get(r,'dailyRate')),taken:parseAmount(get(r,'taken')),
+          prevRemaining:parseAmount(get(r,'prev')),overtime:0,status:'باقی',note:null,extraJson:'{}',
+          daysOverride:null,weekOverride:null,archived:0,sort:i+1,deletedAt:null});
+      });
+      DB.rows.push(...newRows);await persistMany('rows',newRows);added+=newRows.length;
+      continue;
+    }
+    let accountId=null;
+    if(part.destType==='newAccount'){
+      const existing=alive(DB.accounts).find(a=>normKey(a.name)===normKey(part.newName)&&String(a.projectId)===String(p.id));
+      if(existing){
+        const useExisting=await confirmModal('حساب هم‌نام هست',
+          `<p>حساب «${esc(existing.name)}» در این پروژه هست. ردیف‌ها به همان حساب برود؟ (لغو = حساب جدا ساخته می‌شود)</p>`,'به همان حساب برود');
+        if(useExisting)accountId=existing.id;
+      }
+      if(!accountId){
+        const na={id:newId(),projectId:p.id,name:part.newName||part.name,fatherName:null,role:'',note:null,
+          claimAfn:0,claimUsd:0,archived:0,deletedAt:null,sort:Date.now()%100000000};
+        DB.accounts.push(na);await persist('accounts',na);accountId=na.id;
+      }
+    }else if(part.destType==='account')accountId=+part.destId;
+    const existingKeys=new Set();
+    if(importDupSkip){
+      const src=part.destType==='expenses'?projectExpenses(p.id)
+        :alive(DB.ledger).filter(r=>String(r.accountId)===String(accountId));
+      src.forEach(r=>existingKeys.add(rowKey(r.date,r.details,Number(r.afn)||0,Number(r.usd)||0)));
+    }
+    const newItems=[];
+    let sortBase=Date.now()%100000000;
+    for(const r of part.rows){
+      const date=cellDate(get(r,'date'));
+      const details=String(get(r,'details')||get(r,'name')||'').trim();
+      const afn=parseAmount(get(r,'afn')),usd=parseAmount(get(r,'usd'));
+      if(!details&&!afn&&!usd){skipped++;continue;}
+      if(/^(جمع|مجموع|total)$/i.test(details)){skipped++;continue;}
+      const k=rowKey(date,details,afn,usd);
+      if(importDupSkip&&existingKeys.has(k)){skipped++;continue;}
+      existingKeys.add(k);
+      if(part.destType==='expenses'){
+        newItems.push({id:newId(),projectId:p.id,kind:'entry',date:date,details:details,afn:afn,usd:usd,
+          invoiceNote:get(r,'invoice')?String(get(r,'invoice')):null,sort:sortBase++,deletedAt:null,createdAt:Date.now()});
+      }else{
+        newItems.push({id:newId(),accountId:accountId,kind:'entry',date:date,details:details,afn:afn,usd:usd,
+          receiver:get(r,'receiver')?String(get(r,'receiver')).trim():'',sort:sortBase++,deletedAt:null,createdAt:Date.now()});
+      }
+    }
+    const coll=part.destType==='expenses'?'expenses':'ledger';
+    DB[coll].push(...newItems);await persistMany(coll,newItems);added+=newItems.length;
+  }
+  importParts=null;cacheSave();
+  toast(`واردات تمام شد: ${added} ردیف اضافه، ${skipped} ردیف رد شد ✅`);
+  go('project',{projectId:p.id});
+}
+
+/* ================= Export / print / backup ================= */
+function download(name,content,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:type||'application/octet-stream'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function exportExcel(){
+  if(!window.XLSX){toast('کتابخانهٔ اکسل بارگذاری نشد');return;}
+  const wb=XLSX.utils.book_new();
+  const add=(name,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{خالی:''}]),name.slice(0,31));
+  add('پروژه‌ها',alive(DB.projects).map(p=>({نام:p.name,یادداشت:p.note||''})));
+  add('حساب‌ها',alive(DB.accounts).map(a=>{const t=accountTotals(a.id);const p=byId('projects',a.projectId);
+    return{پروژه:p?p.name:'',نام:a.name,'نام پدر':a.fatherName||'',بخش:a.role||'','طلب افغانی':a.claimAfn||0,'طلب دالر':a.claimUsd||0,
+      'بردگی افغانی':t.afn,'بردگی دالر':t.usd,'باقی افغانی':(a.claimAfn||0)-t.afn,'باقی دالر':(a.claimUsd||0)-t.usd};}));
+  add('بردگی‌ها',alive(DB.ledger).map(r=>{const a=byId('accounts',r.accountId);
+    return{حساب:a?a.name:'',تاریخ:r.date||'',تفصیلات:r.details||'',گیرنده:r.receiver||'',افغانی:r.afn||0,دالر:r.usd||0,نوع:r.kind==='settlement'?'تصفیه':'بردگی'};}));
+  add('مصارف',alive(DB.expenses).map(e=>{const p=byId('projects',e.projectId);
+    return{پروژه:p?p.name:'',تاریخ:e.date||'',تفصیلات:e.details||'',افغانی:e.afn||0,دالر:e.usd||0,'یادداشت فاکتور':e.invoiceNote||''};}));
+  add('حاضری',alive(DB.rows).map(r=>{const w=byId('weeks',r.weekId);const c=rowCalc(r);
+    return{هفته:w?(w.fromDate+' تا '+w.toDate):'',نام:r.name,'نام پدر':r.fatherName||'',روزها:c.dc,روزمزد:r.dailyRate||0,
+      کارکرد:c.work,'باقی قبلی':r.prevRemaining||0,جمع:c.total,بردگی:r.taken||0,باقی:c.remaining};}));
+  XLSX.writeFile(wb,'construction-accounting.xlsx');
+  toast('فایل اکسل دانلود شد ✅');
+}
+function backupDownload(){
+  const data={version:1,exportedAt:new Date().toISOString(),projects:DB.projects,accounts:DB.accounts,
+    ledger:DB.ledger,expenses:DB.expenses,weeks:DB.weeks,rows:DB.rows};
+  download('backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,1),'application/json');
+  toast('پشتیبان کامل دانلود شد ✅');
+}
+async function backupRestore(file){
+  if(!navigator.onLine){toast('برای برگرداندن پشتیبان اینترنت لازم است');return;}
+  let data;
+  try{data=JSON.parse(await file.text());}catch(e){toast('فایل پشتیبان خوانده نشد');return;}
+  if(!data||!Array.isArray(data.projects)){toast('این فایل پشتیبان معتبر نیست');return;}
+  const counts=COLLS.map(c=>c+': '+((c==='rows'?data.rows:data[c])||[]).length).join('، ');
+  if(!await confirmModal('برگرداندن پشتیبان',
+    `<p>داده‌های فعلی با این پشتیبان جایگزین می‌شود (${esc(counts)}). اول از دادهٔ فعلی یک پشتیبان بگیر. ادامه می‌دهی؟</p>`,'بله، جایگزین کن'))return;
+  toast('در حال برگرداندن…');
+  for(const coll of COLLS){
+    const items=(coll==='rows'?data.rows:data[coll])||[];
+    const keep=new Set(items.map(x=>String(x.id)));
+    await persistMany(coll,items);
+    for(const old of DB[coll])if(!keep.has(String(old.id)))await hardDelete(coll,old.id);
+    DB[coll]=items;
+  }
+  cacheSave();accessWarn=false;render();toast('پشتیبان برگردانده شد ✅');
+}
+function printTable(title,headers,rows,foot){
+  return `<h1>${esc(title)}</h1><p>تاریخ چاپ: ${jalaliLabel(jalaliStr(todayJalali()))}</p>
+    <table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${foot?`<p><b>${esc(foot)}</b></p>`:''}`;
+}
+function doPrint(html){$('#printArea').innerHTML=html;window.print();}
+function viewPrint(){
+  const p=currentProject();
+  const accs=alive(DB.accounts).filter(a=>p&&String(a.projectId)===String(p.id));
+  const weeks=alive(DB.weeks).filter(w=>p&&String(w.projectId)===String(p.id));
+  return `<h1>چاپ و PDF</h1>
+  <div class="card"><h2>خلاصهٔ پروژه</h2>
+    <button class="btn" onclick="printSummary()">چاپ خلاصهٔ ${esc(p?p.name:'')}</button></div>
+  <div class="card"><h2>حساب یک نفر</h2>
+    <div class="frow"><div class="field"><label>حساب</label><select id="prAcc">${accs.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>بخش</label><select id="prAccPart"><option value="all">همه</option><option value="after">بعد از آخرین تصفیه</option><option value="settled">فقط بخش تصفیه‌شده</option></select></div></div>
+    <button class="btn" onclick="printAccount()">چاپ حساب</button></div>
+  <div class="card"><h2>حاضری</h2>
+    <div class="field"><label>هفته</label><select id="prWeek">${weeks.map(w=>`<option value="${w.id}">${esc(w.title||'')} ${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</option>`).join('')}</select></div>
+    <button class="btn" onclick="printWeek()">چاپ حاضری</button></div>
+  <div class="card"><h2>مصارف</h2>
+    <div class="frow"><div class="field"><label>از تاریخ (شمسی)</label><input id="prFrom" placeholder="1404/1/1"></div>
+    <div class="field"><label>تا تاریخ (شمسی)</label><input id="prTo" placeholder="${jalaliStr(todayJalali())}"></div></div>
+    <p class="muted">خالی بگذاری، همهٔ مصارف چاپ می‌شود.</p>
+    <button class="btn" onclick="printExpenses()">چاپ مصارف</button></div>
+  <p class="muted">برای PDF، در پنجرهٔ چاپ «Save as PDF» را انتخاب کن.</p>`;
+}
+function printSummary(){
+  const p=currentProject();if(!p)return;
+  const accs=alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id));
+  const exp=expenseTotals(projectExpenses(p.id));
+  const rows=accs.map(a=>{const t=accountTotals(a.id);
+    return[a.name,a.role||'',fmt(a.claimAfn||0),fmt(t.afn),fmt((a.claimAfn||0)-t.afn),fmt(a.claimUsd||0),fmt(t.usd),fmt((a.claimUsd||0)-t.usd)];});
+  doPrint(printTable('خلاصهٔ پروژهٔ '+p.name,
+    ['نام','بخش','طلب افغانی','بردگی افغانی','باقی افغانی','طلب دالر','بردگی دالر','باقی دالر'],rows,
+    'جمع مصارف پروژه: '+money(exp.afn,exp.usd)));
+}
+function printAccount(){
+  const a=byId('accounts',+$('#prAcc').value);if(!a){toast('حسابی نیست');return;}
+  const part=$('#prAccPart').value;
+  const logical=alive(DB.ledger).filter(r=>String(r.accountId)===String(a.id)).sort((x,y)=>(x.sort||0)-(y.sort||0));
+  let period=0;const periodOf={};for(const r of logical){periodOf[r.id]=period;if(r.kind==='settlement')period++;}
+  let list=logical;
+  if(part==='after')list=logical.filter(r=>periodOf[r.id]===period);
+  if(part==='settled')list=logical.filter(r=>periodOf[r.id]<period);
+  const t=accountTotals(a.id);
+  const rows=list.map(r=>r.kind==='settlement'
+    ?[r.date||'','✔ تصفیه شد — '+(r.details||''),'',fmt(r.afn||0),fmt(r.usd||0)]
+    :[r.date||'',r.details||'',r.receiver||'',r.afn?fmt(r.afn):'',r.usd?fmt(r.usd):'']);
+  doPrint(printTable('حساب '+a.name+(a.role?' ('+a.role+')':''),
+    ['تاریخ','تفصیلات','گیرنده','افغانی','دالر'],rows,
+    'طلب: '+money(a.claimAfn,a.claimUsd)+' | جمع بردگی: '+money(t.afn,t.usd)+' | باقی: '+money((a.claimAfn||0)-t.afn,(a.claimUsd||0)-t.usd)));
+}
+function printWeek(){
+  const w=byId('weeks',+$('#prWeek').value);if(!w){toast('هفته‌ای نیست');return;}
+  const rows=weekRows(w.id).map((r,i)=>{const c=rowCalc(r);
+    return[i+1,r.name+(r.fatherName?' ولد '+r.fatherName:''),fmt(c.dc),fmt(r.dailyRate||0),fmt(c.work),
+      fmt(r.prevRemaining||0),fmt(c.total),fmt(r.taken||0),fmt(c.remaining)];});
+  doPrint(printTable('حاضری '+(w.fromDate||'')+' تا '+(w.toDate||''),
+    ['#','نام','روزها','روزمزد','کارکرد','باقی قبلی','جمع','بردگی','باقی'],rows,''));
+}
+function printExpenses(){
+  const p=currentProject();if(!p)return;
+  const from=jalaliKey($('#prFrom').value),to=jalaliKey($('#prTo').value);
+  let list=projectExpenses(p.id);
+  if(from)list=list.filter(e=>jalaliKey(e.date)>=from);
+  if(to)list=list.filter(e=>jalaliKey(e.date)<=to);
+  list=sortRows(list,'expenses');
+  const t=expenseTotals(list);
+  doPrint(printTable('مصارف پروژهٔ '+p.name,['تاریخ','تفصیلات','افغانی','دالر'],
+    list.map(e=>[e.date||'',e.details||'',e.afn?fmt(e.afn):'',e.usd?fmt(e.usd):'']),
+    'جمع: '+money(t.afn,t.usd)));
+}
+
+/* ================= Trash / More ================= */
+function viewTrash(){
+  const sections=[
+    ['projects','پروژه‌ها',x=>x.name],['accounts','حساب‌ها',x=>x.name],
+    ['ledger','ردیف‌های بردگی',x=>(x.details||x.date||'')+' — '+money(x.afn,x.usd)],
+    ['expenses','مصارف',x=>(x.details||x.date||'')+' — '+money(x.afn,x.usd)],
+    ['weeks','هفته‌های حاضری',x=>x.title||x.fromDate],['rows','کارگران حاضری',x=>x.name]];
+  const html=sections.map(([coll,title,label])=>{
+    const items=DB[coll].filter(x=>x.deletedAt);
+    if(!items.length)return'';
+    return `<div class="card"><h2>${title} (${items.length})</h2>${items.map(x=>`
+      <div class="row" style="padding:8px 0;border-bottom:1px solid var(--grid)"><span>${esc(label(x))}</span><span class="sp"></span>
+      <button class="btn ghost small" onclick="restoreItem('${coll}',${x.id})">برگردان</button>
+      <button class="btn danger small" onclick="purgeItem('${coll}',${x.id})">حذف همیشگی</button></div>`).join('')}</div>`;
+  }).join('');
+  return `<h1>سطل زباله</h1>${html||'<div class="card">سطل خالی است.</div>'}`;
+}
+function restoreItem(coll,id){const x=byId(coll,id);x.deletedAt=null;persist(coll,x);render();toast('برگردانده شد ✅');}
+async function purgeItem(coll,id){
+  if(!await confirmModal('حذف همیشگی','<p>این مورد برای همیشه پاک می‌شود و برگشتی ندارد. مطمئنی؟</p>','بله، پاک کن'))return;
+  DB[coll]=DB[coll].filter(x=>String(x.id)!==String(id));
+  if(coll==='accounts'){const child=DB.ledger.filter(r=>String(r.accountId)===String(id));
+    DB.ledger=DB.ledger.filter(r=>String(r.accountId)!==String(id));
+    for(const r of child)await hardDelete('ledger',r.id);}
+  if(coll==='weeks'){const child=DB.rows.filter(r=>String(r.weekId)===String(id));
+    DB.rows=DB.rows.filter(r=>String(r.weekId)!==String(id));
+    for(const r of child)await hardDelete('rows',r.id);}
+  await hardDelete(coll,id);render();
+}
+function viewMore(){
+  const p=currentProject();
+  return `<h1>بیشتر</h1>
+  <div class="grid">
+    <div class="card"><h2>🎙️ چت‌بات صوتی و متنی</h2><p class="muted">حساب را با صدا باز کن، ردیف اضافه کن، جمع و باقی را بپرس. هر ثبت پول قبل از ذخیره با تأیید توست.</p>
+      <button class="btn" onclick="go('chat')">باز کردن چت‌بات</button></div>
+    <div class="card"><h2>📥 واردات فایل</h2><p class="muted">اکسل، CSV، ورد و PDF با تفکیک و انتخاب مقصد.</p>
+      <button class="btn" onclick="go('import')">واردات</button></div>
+    <div class="card"><h2>🖨️ چاپ و PDF</h2><p class="muted">حساب نفر، حاضری، مصارف و خلاصهٔ پروژه.</p>
+      <button class="btn" onclick="go('print')">چاپ</button></div>
+    <div class="card"><h2>📤 خروجی و پشتیبان</h2><p class="muted">خروجی اکسل، پشتیبان کامل JSON و برگرداندن آن.</p>
+      <div class="row"><button class="btn" onclick="exportExcel()">خروجی اکسل</button>
+      <button class="btn ghost" onclick="backupDownload()">پشتیبان JSON</button></div>
+      <div class="field" style="margin-top:12px"><label>برگرداندن پشتیبان</label>
+      <input type="file" accept=".json" onchange="if(this.files[0])backupRestore(this.files[0])"></div></div>
+    <div class="card"><h2>🗑️ سطل زباله</h2><p class="muted">حذف‌شده‌ها اینجا قابل برگشت‌اند.</p>
+      <button class="btn" onclick="go('trash')">سطل زباله</button></div>
+    <div class="card"><h2>👤 حساب کاربری</h2><p class="muted">${esc(user?user.email:'')}</p>
+      <p class="muted">پروژهٔ فعلی: ${esc(p?p.name:'—')}</p>
+      <div class="row"><button class="btn ghost" onclick="loadAll();toast('در حال تازه‌سازی…')">تازه‌سازی داده</button>
+      <button class="btn ghost" onclick="doLogout()">خروج</button></div></div>
+  </div>`;
+}
+
+/* ================= Chatbot (local rules only) ================= */
+function findAccountsByName(text){
+  const t=normFa(text),tk=normKey(text);
+  return alive(DB.accounts).filter(a=>{
+    const n=normFa(a.name),nk=normKey(a.name);
+    return t.includes(n)||tk.includes(nk)||(a.role&&t.includes(normFa(a.role)));
+  });
+}
+function chatSay(text,action){
+  chatLog.push({who:'bot',text:text,action:action||null});
+  renderChatLog();
+}
+function renderChatLog(){
+  const box=$('#chatLog');if(!box)return;
+  box.innerHTML=chatLog.map((m,i)=>`<div class="msg ${m.who}">${esc(m.text)}
+    ${m.action&&!m.done?`<div class="row" style="margin-top:10px">
+      <button class="btn small" onclick="chatConfirm(${i})">✔ تأیید و ذخیره</button>
+      <button class="btn ghost small" onclick="chatCancel(${i})">لغو</button></div>`:''}
+    ${m.done?'<div class="muted">'+esc(m.done)+'</div>':''}</div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+async function chatConfirm(i){
+  const m=chatLog[i];if(!m||!m.action)return;
+  await m.action.run();
+  m.done='انجام شد ✅';m.action=null;renderChatLog();
+}
+function chatCancel(i){const m=chatLog[i];m.done='لغو شد';m.action=null;renderChatLog();}
+function chatHandle(raw){
+  const text=toLatin(raw.trim());if(!text)return;
+  chatLog.push({who:'me',text:text});renderChatLog();
+  const t=normFa(text);
+  const accs=findAccountsByName(text);
+  const pickAccount=()=>{
+    if(accs.length===1)return accs[0];
+    if(accs.length>1){
+      chatSay('چند حساب با این نام هست؛ کدام؟\n'+accs.map(a=>{const p=byId('projects',a.projectId);
+        return '• '+a.name+(a.role?' ('+a.role+')':'')+' — پروژهٔ '+(p?p.name:'');}).join('\n')+'\nنام کامل یا بخش کاری را بگو.');
+      return null;
+    }
+    chatSay('حسابی با این نام پیدا نشد. نام حساب را دقیق بگو، مثل: «حساب قالب‌کار را باز کن».');
+    return null;
+  };
+  /* expenses question */
+  if(/مصارف/.test(t)&&/(امروز|این هفته|این ماه|جمع)/.test(t)){
+    const p=currentProject();if(!p){chatSay('پروژه‌ای نیست.');return;}
+    const today=todayJalali();let fromK,toK,label;
+    if(/امروز/.test(t)){fromK=toK=jalaliKey(jalaliStr(today));label='امروز';}
+    else if(/این هفته/.test(t)){const s=jalaliWeekStart(today);fromK=jalaliKey(jalaliStr(s));toK=jalaliKey(jalaliStr(addJalaliDays(s,6)));label='این هفته';}
+    else{fromK=today.jy*10000+today.jm*100+1;toK=today.jy*10000+today.jm*100+31;label='این ماه';}
+    const list=projectExpenses(p.id).filter(e=>{const k=jalaliKey(e.date);return k>=fromK&&k<=toK;});
+    const tot=expenseTotals(list);
+    chatSay('جمع مصارف '+label+' در پروژهٔ «'+p.name+'»: '+money(tot.afn,tot.usd)+' ('+list.length+' ردیف). حساب‌ها در این جمع نیست.');
+    return;
+  }
+  /* open account */
+  if(/باز کن|بازکن|بیار|نشان بده/.test(t)){
+    const a=pickAccount();if(!a)return;
+    chatSay('حساب «'+a.name+'» را باز می‌کنم.');
+    setTimeout(()=>go('account',{projectId:a.projectId,accountId:a.id}),500);
+    return;
+  }
+  /* settlement */
+  if(/تصفیه/.test(t)&&!/باقی|جمع/.test(t)){
+    const a=pickAccount();if(!a)return;
+    const tot=accountTotals(a.id);
+    chatSay('تصفیهٔ حساب «'+a.name+'» تا امروز ('+jalaliLabel(jalaliStr(todayJalali()))+') ثبت شود؟ جمع بردگی تا حالا: '+money(tot.afn,tot.usd),
+      {run:async()=>{
+        const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(a.id)).map(x=>x.sort||0));
+        const nr={id:newId(),accountId:a.id,kind:'settlement',date:jalaliStr(todayJalali()),
+          details:'تا این مدت تصفیه شده',receiver:'',afn:tot.afn,usd:tot.usd,sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
+        DB.ledger.push(nr);await persist('ledger',nr);cacheSave();
+      }});
+    return;
+  }
+  /* add money */
+  if(/اضافه|ثبت|بده|پرداخت|گرفت/.test(t)){
+    const a=pickAccount();if(!a)return;
+    const amount=parseFaNumber(text);
+    if(!amount){chatSay('مبلغ را نفهمیدم. مثلاً بگو: «به حساب '+a.name+' مبلغ 5000 افغانی اضافه کن بابت مزد».');return;}
+    const isUsd=/دالر|دالار|\$/.test(t);
+    const detailsMatch=text.match(/بابت\s+(.+)$/);
+    const details=detailsMatch?detailsMatch[1].trim():'ثبت با چت‌بات';
+    chatSay('به حساب «'+a.name+'» مبلغ '+fmt(amount)+' '+(isUsd?'دالر':'افغانی')+' با تفصیلات «'+details+'» و تاریخ امروز اضافه شود؟',
+      {run:async()=>{
+        const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(a.id)).map(x=>x.sort||0));
+        const nr={id:newId(),accountId:a.id,kind:'entry',date:jalaliStr(todayJalali()),details:details,receiver:'',
+          afn:isUsd?0:amount,usd:isUsd?amount:0,sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
+        DB.ledger.push(nr);await persist('ledger',nr);cacheSave();
+      }});
+    return;
+  }
+  /* totals / remaining */
+  if(/جمع|باقی|بردگی|طلب|چقدر/.test(t)){
+    const a=pickAccount();if(!a)return;
+    const tot=accountTotals(a.id);
+    chatSay('حساب «'+a.name+'»'+(a.role?' ('+a.role+')':'')+':\nطلب/کارکرد: '+money(a.claimAfn,a.claimUsd)+
+      '\nجمع بردگی: '+money(tot.afn,tot.usd)+
+      '\nباقی: '+money((a.claimAfn||0)-tot.afn,(a.claimUsd||0)-tot.usd));
+    return;
+  }
+  chatSay('این را نفهمیدم. می‌توانی بگویی:\n• «حساب قالب‌کار را باز کن»\n• «به حساب قالب‌کار مبلغ 5000 افغانی اضافه کن بابت مزد»\n• «باقی حساب قالب‌کار چقدر است؟»\n• «حساب قالب‌کار را تصفیه کن»\n• «جمع مصارف این ماه چقدر است؟»');
+}
+function viewChat(){
+  const hasVoice=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  return `<h1>چت‌بات حسابداری</h1>
+  <p class="muted">قانون‌های این چت‌بات داخل خود برنامه است؛ هیچ هوش مصنوعی بیرونی صدا یا داده‌ات را نمی‌بیند. هر ثبت پول قبل از ذخیره با تأیید توست.</p>
+  <div class="card"><div class="chatlog" id="chatLog" style="max-height:52vh;overflow:auto"></div>
+    <div class="row"><input id="chatInput" style="flex:1" placeholder="بنویس… مثل: حساب قالب‌کار را باز کن"
+      onkeydown="if(event.key==='Enter')chatSend()">
+      ${hasVoice?'<button class="btn ghost" id="micBtn" onclick="chatVoice()">🎙️ صدا</button>':''}
+      <button class="btn" onclick="chatSend()">بفرست</button></div>
+    ${hasVoice?'':'<p class="muted">تشخیص صدا در این مرورگر نیست؛ در کروم گوشی امتحان کن. نوشتن همیشه کار می‌کند.</p>'}
+  </div>`;
+}
+function chatSend(){const i=$('#chatInput');const v=i.value;i.value='';chatHandle(v);}
+function chatVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('تشخیص صدا در این مرورگر نیست');return;}
+  const rec=new SR();rec.lang='fa-IR';rec.interimResults=false;
+  const btn=$('#micBtn');if(btn)btn.textContent='🔴 گوش می‌دهم…';
+  rec.onresult=e=>{const txt=e.results[0][0].transcript;const i=$('#chatInput');if(i)i.value=txt;chatHandle(txt);};
+  rec.onerror=()=>{toast('صدا شنیده نشد؛ دوباره امتحان کن یا بنویس');};
+  rec.onend=()=>{if(btn)btn.textContent='🎙️ صدا';};
+  rec.start();
+}
+
+/* ================= Auth ================= */
+let authMode='login';
+function viewAuth(){
+  if(!sb)return `<div class="login"><div class="card"><h1>حسابداری شرکت ساختمانی</h1>
+    <div class="banner err">اتصال به سرور برقرار نشد. اینترنت را بررسی کن و صفحه را تازه کن.</div></div></div>`;
+  return `<div class="login"><div class="card">
+    <h1 style="color:var(--gold)">🏗️ حسابداری شرکت ساختمانی</h1>
+    <p class="muted">فقط اشخاص مجاز می‌توانند وارد شوند و حساب‌ها را ببینند.</p>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn ${authMode==='login'?'':'ghost'} small" onclick="authMode='login';render()">ورود</button>
+      <button class="btn ${authMode==='signup'?'':'ghost'} small" onclick="authMode='signup';render()">ساخت حساب</button>
+      <span class="sp"></span>${themeSelects()}
+    </div>
+    <form id="authForm">
+      <div class="field"><label>ایمیل</label><input name="email" type="email" required autocomplete="email" dir="ltr"></div>
+      <div class="field"><label>رمز عبور</label><input name="password" type="password" required autocomplete="${authMode==='login'?'current-password':'new-password'}" dir="ltr"></div>
+      <button class="btn" style="width:100%" type="submit">${authMode==='login'?'ورود':'ساخت حساب'}</button>
+    </form>
+    <div id="authMsg" style="margin-top:12px"></div>
+  </div></div>`;
+}
+function bindAuth(){
+  const f=$('#authForm');if(!f)return;
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const email=e.target.email.value.trim(),password=e.target.password.value;
+    const msg=$('#authMsg');msg.innerHTML='<p class="muted">در حال بررسی…</p>';
+    try{
+      if(authMode==='signup'){
+        const {data,error}=await sb.auth.signUp({email:email,password:password});
+        if(error)throw error;
+        if(data.session){msg.innerHTML='<div class="banner ok">حساب ساخته شد و وارد شدی.</div>';}
+        else msg.innerHTML='<div class="banner ok">حساب ساخته شد. ایمیلت را بررسی کن و لینک تأیید را بزن، بعد از اینجا وارد شو.</div>';
+      }else{
+        const {error}=await sb.auth.signInWithPassword({email:email,password:password});
+        if(error)throw error;
+      }
+    }catch(err){
+      msg.innerHTML='<div class="banner err">'+esc(err.message||'خطا در ورود')+'</div>';
+    }
+  };
+}
+async function doLogout(){
+  if(sb)await sb.auth.signOut();
+  user=null;loaded=false;DB={projects:[],accounts:[],ledger:[],expenses:[],weeks:[],rows:[]};
+  localStorage.removeItem('ca_cache');render();
+}
+
+/* ================= Render / init ================= */
+function render(){
+  applyTheme();
+  const app=$('#app');
+  if(!user){app.innerHTML=viewAuth();bindAuth();return;}
+  if(!loaded){app.innerHTML=shell('<div class="card"><h2>در حال بارگذاری حساب‌ها…</h2></div>');updateBanner();return;}
+  let content='';
+  switch(view.name){
+    case 'project':content=viewProject();break;
+    case 'account':content=viewAccount();break;
+    case 'expenses':content=viewExpenses();break;
+    case 'latest':content=viewLatest();break;
+    case 'attendance':content=viewAttendance();break;
+    case 'week':content=viewWeek();break;
+    case 'import':content=viewImport();break;
+    case 'print':content=viewPrint();break;
+    case 'trash':content=viewTrash();break;
+    case 'chat':content=viewChat();break;
+    case 'more':content=viewMore();break;
+    default:content=viewProjects();
+  }
+  app.innerHTML=shell(content);
+  updateBanner();
+  if(view.name==='chat')renderChatLog();
+}
+async function init(){
+  applyTheme();
+  if(!sb){render();return;}
+  const {data}=await sb.auth.getSession();
+  user=data.session?data.session.user:null;
+  render();
+  if(user){await loadAll();if(queueGet().length&&navigator.onLine)syncQueue();}
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    const was=user;user=session?session.user:null;
+    if(user&&!was){loaded=false;render();await loadAll();}
+    else if(!user&&was){render();}
+  });
+}
+init();
+</script>
+</body>
+</html>
