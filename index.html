@@ -87,6 +87,15 @@ nav.tabs button.on{color:var(--gold);background:rgba(214,177,94,.12)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .toast{position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:var(--card2);color:var(--text);border:1px solid var(--gold);padding:12px 20px;border-radius:12px;z-index:200;font-weight:700;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .login{max-width:420px;margin:8vh auto;padding:14px}
+.card-head{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:48px}
+.chev{font-size:20px;color:var(--gold);font-weight:900;min-width:24px;text-align:center}
+.daycell{display:block;width:100%;min-width:52px;min-height:52px;background:transparent;border:1px dashed var(--grid);border-radius:10px;font-size:22px;padding:6px 2px}
+.daycell:active{background:rgba(214,177,94,.18)}
+tr.taprow{cursor:pointer} tr.taprow:active{background:rgba(214,177,94,.14)}
+.chooser{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.chooser button{min-height:76px;font-size:19px;font-weight:900;border-radius:16px;border:2px solid var(--grid);background:var(--card2);color:var(--text)}
+.chooser button.on{border-color:var(--gold);background:rgba(214,177,94,.18)}
+.chooser .c-present{color:var(--green)} .chooser .c-absent{color:var(--red)} .chooser .c-half{color:#ffb43c}
 .month-head{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .day-head{font-weight:800;color:var(--gold);margin:16px 0 8px}
 .chatlog{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
@@ -216,7 +225,7 @@ let DB={projects:[],accounts:[],ledger:[],expenses:[],weeks:[],rows:[]};
 let user=null, loaded=false, accessWarn=false;
 let view={name:'projects',projectId:null,accountId:null,weekId:null};
 let sortMode=JSON.parse(localStorage.getItem('ca_sorts')||'{}');
-let expandedMonths=new Set(), showSettled=false, latestRange='today', expQuery='';
+let expandedMonths=new Set(), expandedDays=new Set(), openCards=new Set(), daysInit=false, showSettled=false, latestRange='today', expQuery='';
 let chatLog=[], importParts=null, importDupSkip=true;
 const $=s=>document.querySelector(s);
 const alive=a=>a.filter(x=>!x.deletedAt);
@@ -224,6 +233,8 @@ const byId=(c,id)=>DB[c].find(x=>String(x.id)===String(id));
 let idCounter=0;
 function newId(){return Date.now()*1000+(idCounter++%1000);}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3400);}
+function toggleCard(key){openCards.has(key)?openCards.delete(key):openCards.add(key);render();}
+function toggleDayGroup(dk){expandedDays.has(dk)?expandedDays.delete(dk):expandedDays.add(dk);render();}
 function saveSort(tab,v){sortMode[tab]=v;localStorage.setItem('ca_sorts',JSON.stringify(sortMode));render();}
 function sortRows(rows,tab){
   const m=sortMode[tab]||(tab==='expenses'||tab==='latest'?'newest':'oldest');
@@ -446,8 +457,10 @@ function viewProjects(){
     const accs=alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id));
     const exp=expenseTotals(projectExpenses(p.id));
     let bA=0,bU=0;accs.forEach(a=>{const t=accountTotals(a.id);bA+=t.afn;bU+=t.usd;});
-    return `<div class="card"><div class="row"><h2 style="margin:0">${esc(p.name)}</h2>${p.archived?'<span class="badge">آرشیف</span>':''}<span class="sp"></span>
-      <button class="btn small" onclick="go('project',{projectId:${p.id}})">باز کردن</button></div>
+    const open=openCards.has('proj'+p.id);
+    return `<div class="card"><div class="card-head" onclick="toggleCard('proj${p.id}')" role="button" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><h2 style="margin:0">${esc(p.name)}</h2>${p.archived?'<span class="badge">آرشیف</span>':''}<span class="badge">${accs.length} حساب</span><span class="sp"></span>
+      <b>مصارف: ${money(exp.afn,exp.usd)}</b></div>
+      ${open?`<div class="row" style="margin-top:10px"><button class="btn small" onclick="go('project',{projectId:${p.id}})">باز کردن پروژه</button></div>
       ${p.note?`<p class="muted">${esc(p.note)}</p>`:''}
       <div class="stat" style="margin-top:10px">
         <div class="box"><div class="muted">حساب‌ها</div><div class="num">${accs.length}</div></div>
@@ -458,7 +471,7 @@ function viewProjects(){
         <button class="btn ghost small" onclick="editProject(${p.id})">ویرایش</button>
         <button class="btn ghost small" onclick="archiveProject(${p.id})">${p.archived?'از آرشیف بیرون کن':'آرشیف'}</button>
         <button class="btn ghost small" onclick="deleteProject(${p.id})">حذف</button>
-      </div></div>`;
+      </div>`:''}</div>`;
   }).join('');
   return `<h1>پروژه‌ها</h1>
     ${accessWarn?`<div class="banner warn">داده‌ای دیده نمی‌شود. اگر قبلاً داده داشتی، ممکن است ایمیلت (${esc(user?user.email:'')}) هنوز در فهرست مجاز نباشد؛ با مدیر برنامه تماس بگیر. اگر کاربر تازه‌ای، اولین پروژه‌ات را بساز.</div>`:''}
@@ -492,11 +505,12 @@ function viewProject(){
   const rows=accs.map(a=>{
     const t=accountTotals(a.id);bA+=t.afn;bU+=t.usd;cA+=Number(a.claimAfn)||0;cU+=Number(a.claimUsd)||0;
     const remA=(Number(a.claimAfn)||0)-t.afn,remU=(Number(a.claimUsd)||0)-t.usd;
-    return `<tr><td><a href="#" onclick="go('account',{projectId:${p.id},accountId:${a.id}});return false"><b>${esc(a.name)}</b></a>
+    return `<tr class="taprow" onclick="go('account',{projectId:${p.id},accountId:${a.id}})"><td><b>${esc(a.name)}</b>
       ${a.fatherName?'<div class="muted">ولد '+esc(a.fatherName)+'</div>':''}${a.archived?' <span class="badge">آرشیف</span>':''}</td>
       <td>${esc(a.role||'')}</td><td class="num">${fmt(a.claimAfn||0)}${a.claimUsd?'<br>'+fmt(a.claimUsd)+' $':''}</td>
       <td class="num">${fmt(t.afn)}${t.usd?'<br>'+fmt(t.usd)+' $':''}</td>
-      <td class="num"><b>${fmt(remA)}</b>${remU||a.claimUsd?'<br>'+fmt(remU)+' $':''}</td></tr>`;
+      <td class="num"><b>${fmt(remA)}</b>${remU||a.claimUsd?'<br>'+fmt(remU)+' $':''}</td>
+      <td style="white-space:nowrap"><button class="btn ghost small" onclick="event.stopPropagation();editAccount(${a.id})">ویرایش</button></td></tr>`;
   }).join('');
   return `<div class="row"><button class="btn ghost small" onclick="go('projects')">← پروژه‌ها</button><h1 style="margin:0">${esc(p.name)}</h1></div>
     <div class="stat" style="margin:14px 0">
@@ -512,7 +526,7 @@ function viewProject(){
       <button class="btn ghost" onclick="go('latest',{projectId:${p.id}})">آخرین مصارف</button>
     </div>
     <div class="card"><h2>حساب‌های طرف‌حساب</h2>
-    ${accs.length?`<div class="tablewrap"><table><thead><tr><th>نام</th><th>بخش کاری</th><th class="num">طلب/کارکرد</th><th class="num">بردگی</th><th class="num">باقی</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ${accs.length?`<div class="tablewrap"><table><thead><tr><th>نام</th><th>بخش کاری</th><th class="num">طلب/کارکرد</th><th class="num">بردگی</th><th class="num">باقی</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
       :'<p class="muted">هنوز حسابی در این پروژه نیست.</p>'}</div>`;
 }
 function editAccount(id){
@@ -547,16 +561,16 @@ function viewAccount(){
   let runA=0,runU=0;const running={};
   for(const r of logical){if(r.kind!=='settlement'){runA+=Number(r.afn)||0;runU+=Number(r.usd)||0;}running[r.id]={afn:runA,usd:runU};}
   const rows=display.map(r=>{
-    if(r.kind==='settlement')return `<tr class="settle"><td colspan="3">✔ تصفیه شد — ${esc(r.date||'')} ${esc(r.details||'')}</td>
+    if(r.kind==='settlement')return `<tr class="settle taprow" onclick="editLedger(${r.id})"><td colspan="3">✔ تصفیه شد — ${esc(r.date||'')} ${esc(r.details||'')}</td>
       <td class="num">${fmt(r.afn||0)}${r.usd?'<br>'+fmt(r.usd)+' $':''}</td><td></td>
       <td><button class="btn ghost small" onclick="editLedger(${r.id})">ویرایش</button>
-      <button class="btn ghost small" onclick="deleteLedger(${r.id})">حذف</button></td></tr>`;
-    return `<tr style="background:${PERIOD_COLORS[periodOf[r.id]%PERIOD_COLORS.length]}">
+      <button class="btn ghost small" onclick="event.stopPropagation();deleteLedger(${r.id})">حذف</button></td></tr>`;
+    return `<tr class="taprow" onclick="editLedger(${r.id})" style="background:${PERIOD_COLORS[periodOf[r.id]%PERIOD_COLORS.length]}">
       <td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td>${esc(r.receiver||'')}</td>
       <td class="num">${r.afn?fmt(r.afn):''}${r.usd?'<br>'+fmt(r.usd)+' $':''}</td>
       <td class="num muted">${fmt(running[r.id].afn)}${running[r.id].usd?'<br>'+fmt(running[r.id].usd)+' $':''}</td>
       <td style="white-space:nowrap"><button class="btn ghost small" onclick="editLedger(${r.id})">ویرایش</button>
-      <button class="btn ghost small" onclick="deleteLedger(${r.id})">حذف</button></td></tr>`;
+      <button class="btn ghost small" onclick="event.stopPropagation();deleteLedger(${r.id})">حذف</button></td></tr>`;
   }).join('');
   return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${a.projectId}})">← ${esc(p?p.name:'پروژه')}</button>
     <h1 style="margin:0">${esc(a.name)}</h1>${a.fatherName?`<span class="muted">ولد ${esc(a.fatherName)}</span>`:''}
@@ -660,15 +674,17 @@ function viewExpenses(){
     let body='';
     if(open){
       const dayKeys=Object.keys(days).sort((a,b)=>mode==='newest'?jalaliKey(b)-jalaliKey(a):jalaliKey(a)-jalaliKey(b));
+      if(!daysInit&&dayKeys.length){expandedDays.add(dayKeys[0]);daysInit=true;}
       body=dayKeys.map(dk=>{
         const dList=sortRows(days[dk],'expenses');const dTot=expenseTotals(dList);
-        return `<div class="day-head">${esc(jalaliLabel(dk))} — جمع روز: ${money(dTot.afn,dTot.usd)}</div>
-        <div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>یادداشت فاکتور</th><th class="num">افغانی</th><th class="num">دالر</th><th></th></tr></thead><tbody>
-        ${dList.map(e=>`<tr><td style="white-space:nowrap">${esc(e.date||'')}</td><td>${esc(e.details||'')}</td><td>${esc(e.invoiceNote||'')}</td>
+        const dOpen=expandedDays.has(dk)||!!expQuery;
+        return `<div class="day-head card-head" onclick="toggleDayGroup('${dk}')" role="button" aria-expanded="${dOpen}"><span class="chev">${dOpen?'▾':'▸'}</span><span>${esc(jalaliLabel(dk))} — جمع روز: ${money(dTot.afn,dTot.usd)}</span><span class="badge">${dList.length} ردیف</span></div>
+        ${dOpen?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>یادداشت فاکتور</th><th class="num">افغانی</th><th class="num">دالر</th><th></th></tr></thead><tbody>
+        ${dList.map(e=>`<tr class="taprow" onclick="editExpense(${e.id})"><td style="white-space:nowrap">${esc(e.date||'')}</td><td>${esc(e.details||'')}</td><td>${esc(e.invoiceNote||'')}</td>
           <td class="num">${e.afn?fmt(e.afn):''}</td><td class="num">${e.usd?fmt(e.usd):''}</td>
           <td style="white-space:nowrap"><button class="btn ghost small" onclick="editExpense(${e.id})">ویرایش</button>
-          <button class="btn ghost small" onclick="deleteExpense(${e.id})">حذف</button></td></tr>`).join('')}
-        </tbody></table></div>`;
+          <button class="btn ghost small" onclick="event.stopPropagation();deleteExpense(${e.id})">حذف</button></td></tr>`).join('')}
+        </tbody></table></div>`:''}`;
       }).join('');
     }
     return `<div class="card"><div class="month-head" onclick="toggleMonth('${mk}')">
@@ -715,10 +731,10 @@ function viewLatest(){
   else if(latestRange==='week'){fromK=jalaliKey(jalaliStr(wkStart));toK=jalaliKey(jalaliStr(wkEnd));label='این هفته (شنبه تا جمعه) — '+jalaliLabel(jalaliStr(wkStart))+' تا '+jalaliLabel(jalaliStr(wkEnd));}
   else{fromK=today.jy*10000+today.jm*100+1;toK=today.jy*10000+today.jm*100+31;label='این ماه — '+MONTHS[today.jm-1]+' '+today.jy;}
   const inRange=d=>{const k=jalaliKey(d);return k>=fromK&&k<=toK;};
-  const exp=projectExpenses(p.id).filter(e=>inRange(e.date)).map(e=>({date:e.date,details:e.details,afn:e.afn,usd:e.usd,src:'بخش مصارف',createdAt:e.createdAt,sort:e.sort,id:e.id}));
+  const exp=projectExpenses(p.id).filter(e=>inRange(e.date)).map(e=>({date:e.date,details:e.details,afn:e.afn,usd:e.usd,src:'بخش مصارف',createdAt:e.createdAt,sort:e.sort,id:e.id,kind:'expense'}));
   const accIds=new Set(alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id)).map(a=>String(a.id)));
   const led=alive(DB.ledger).filter(r=>r.kind!=='settlement'&&accIds.has(String(r.accountId))&&inRange(r.date))
-    .map(r=>{const a=byId('accounts',r.accountId);return{date:r.date,details:r.details,afn:r.afn,usd:r.usd,src:'حساب '+(a?a.name:''),createdAt:r.createdAt,sort:r.sort,id:r.id};});
+    .map(r=>{const a=byId('accounts',r.accountId);return{date:r.date,details:r.details,afn:r.afn,usd:r.usd,src:'حساب '+(a?a.name:''),createdAt:r.createdAt,sort:r.sort,id:r.id,kind:'ledger'};});
   const all=sortRows(exp.concat(led),'latest');
   const eTot=expenseTotals(exp),lTot=expenseTotals(led);
   const btn=(k,t)=>`<button class="btn ${latestRange===k?'':'ghost'} small" onclick="latestRange='${k}';render()">${t}</button>`;
@@ -729,11 +745,14 @@ function viewLatest(){
       <div class="box"><div class="muted">جمع بخش مصارف</div><div class="num">${fmt(eTot.afn)}</div><div class="muted">افغانی${eTot.usd?' + '+fmt(eTot.usd)+' دالر':''}</div></div>
       <div class="box"><div class="muted">جمع بردگی حساب‌ها (جدا)</div><div class="num">${fmt(lTot.afn)}</div><div class="muted">افغانی${lTot.usd?' + '+fmt(lTot.usd)+' دالر':''}</div></div>
     </div>
-    <div class="card">${all.length?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>در کدام بخش/حساب</th><th class="num">افغانی</th><th class="num">دالر</th></tr></thead><tbody>
-      ${all.map(r=>`<tr><td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td><span class="badge">${esc(r.src)}</span></td>
-      <td class="num">${r.afn?fmt(r.afn):''}</td><td class="num">${r.usd?fmt(r.usd):''}</td></tr>`).join('')}
+    <div class="card">${all.length?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>در کدام بخش/حساب</th><th class="num">افغانی</th><th class="num">دالر</th><th></th></tr></thead><tbody>
+      ${all.map(r=>`<tr class="taprow" onclick="editLatest('${r.kind}',${r.id})"><td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td><span class="badge">${esc(r.src)}</span></td>
+      <td class="num">${r.afn?fmt(r.afn):''}</td><td class="num">${r.usd?fmt(r.usd):''}</td>
+      <td><button class="btn ghost small" onclick="event.stopPropagation();editLatest('${r.kind}',${r.id})">ویرایش</button></td></tr>`).join('')}
       </tbody></table></div>`:'<p class="muted">در این بازه ردیفی نیست.</p>'}</div>`;
 }
+
+function editLatest(kind,id){if(kind==='expense')editExpense(id);else editLedger(id);}
 
 /* ================= Attendance ================= */
 function weekRows(wid){return alive(DB.rows).filter(r=>String(r.weekId)===String(wid)).sort((a,b)=>(a.sort||0)-(b.sort||0));}
@@ -761,12 +780,14 @@ function viewAttendance(){
       const rs=weekRows(w.id);
       let totWork=0,totTaken=0,totRem=0;
       rs.forEach(r=>{const c=rowCalc(r);totWork+=c.work;totTaken+=Number(r.taken)||0;totRem+=c.remaining;});
-      return `<div class="card"><div class="row"><h2 style="margin:0">${esc(w.title||'هفتهٔ حاضری')}</h2>
+      const open=openCards.has('week'+w.id);
+      return `<div class="card"><div class="card-head" onclick="toggleCard('week${w.id}')" role="button" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><h2 style="margin:0">${esc(w.title||'هفتهٔ حاضری')}</h2>
         <span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span><span class="badge">${rs.length} کارگر</span><span class="sp"></span>
-        <button class="btn small" onclick="go('week',{projectId:${p.id},weekId:${w.id}})">باز کردن</button></div>
-        <p class="muted">کارکرد هفته: ${fmt(totWork)} افغانی | بردگی هفته: ${fmt(totTaken)} | باقی: ${fmt(totRem)}</p>
-        <div class="row"><button class="btn ghost small" onclick="editWeek(${w.id})">ویرایش هفته</button>
-        <button class="btn ghost small" onclick="deleteWeek(${w.id})">حذف هفته</button></div></div>`;
+        <b>باقی: ${fmt(totRem)} افغانی</b></div>
+        ${open?`<p class="muted">کارکرد هفته: ${fmt(totWork)} افغانی | بردگی هفته: ${fmt(totTaken)} | باقی: ${fmt(totRem)}</p>
+        <div class="row"><button class="btn small" onclick="go('week',{projectId:${p.id},weekId:${w.id}})">باز کردن هفته</button>
+        <button class="btn ghost small" onclick="editWeek(${w.id})">ویرایش هفته</button>
+        <button class="btn ghost small" onclick="deleteWeek(${w.id})">حذف هفته</button></div>`:''}</div>`;
     }).join(''):'<div class="card">هنوز هفتهٔ حاضری نیست.</div>'}`;
 }
 function editWeek(id){
@@ -823,6 +844,33 @@ function dayMark(v){
   if(n>0)return '<span style="color:#ffb43c;font-weight:900">◐</span>';
   return '<span style="color:var(--red);font-weight:900">✘</span>';
 }
+function openDayChooser(rowId,di){
+  const r=byId('rows',rowId); if(!r)return;
+  const days=JSON.parse(r.daysJson||'[]');
+  const cur=days[di]==null?'':(Number(days[di])>=1?'1':(Number(days[di])>0?'0.5':'0'));
+  const opt=(v,cls,label)=>`<button type="button" class="${cls} ${cur===v?'on':''}" onclick="setDay(${rowId},${di},'${v}')">${label}</button>`;
+  openModal(`<h2>${esc(r.name)} — ${WEEKDAYS[di]}</h2>
+    <p class="muted">وضعیت این روز را انتخاب کن؛ همان لحظه ذخیره می‌شود.</p>
+    <div class="chooser">
+      ${opt('1','c-present','✅ حاضر')}
+      ${opt('0','c-absent','❌ غایب')}
+      ${opt('0.5','c-half','◐ نیم‌روز')}
+      ${opt('','','— خالی')}
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">لغو</button></div>`);
+}
+function setDay(rowId,di,v){
+  const r=byId('rows',rowId); if(!r)return;
+  const days=JSON.parse(r.daysJson||'[]');
+  while(days.length<7)days.push(null);
+  days[di]=(v===''||v==null)?null:Number(v);
+  r.daysJson=JSON.stringify(days);
+  r.daysOverride=null;
+  r.status=rowCalc(r).remaining<=0?'تصفیه شد':'باقی';
+  persist('rows',r);
+  closeModal();render();
+  toast(WEEKDAYS[di]+': '+(v==='1'?'حاضر ✅':v==='0'?'غایب ❌':v==='0.5'?'نیم‌روز ◐':'خالی')+' — ذخیره شد');
+}
 function viewWeek(){
   const w=byId('weeks',view.weekId);
   if(!w)return viewAttendance();
@@ -832,8 +880,8 @@ function viewWeek(){
   const rows=rs.map((r,i)=>{
     const c=rowCalc(r);tWork+=c.work;tTaken+=Number(r.taken)||0;tRem+=c.remaining;
     const settled=c.remaining<=0;
-    return `<tr><td>${i+1}</td><td><b>${esc(r.name)}</b>${r.fatherName?'<div class="muted">ولد '+esc(r.fatherName)+'</div>':''}</td>
-      ${WEEKDAYS.map((d,di)=>`<td style="text-align:center" title="${d}">${dayMark(c.days[di])}</td>`).join('')}
+    return `<tr><td>${i+1}</td><td class="taprow" onclick="editRow(${r.id})" title="ویرایش کارگر"><b>${esc(r.name)}</b>${r.fatherName?'<div class="muted">ولد '+esc(r.fatherName)+'</div>':''}<div class="muted">✎ ویرایش</div></td>
+      ${WEEKDAYS.map((d,di)=>`<td style="text-align:center;padding:4px"><button type="button" class="daycell" aria-label="${d} — ${esc(r.name)}" onclick="openDayChooser(${r.id},${di})">${dayMark(c.days[di])}</button></td>`).join('')}
       <td class="num">${fmt(r.dailyRate||0)}</td><td class="num">${fmt(c.dc)}</td>
       <td class="num">${fmt(c.work)}</td><td class="num">${fmt(r.prevRemaining||0)}</td>
       <td class="num">${fmt(c.total)}</td><td class="num">${fmt(r.taken||0)}</td>
