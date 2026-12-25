@@ -6,8 +6,7 @@
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -108,14 +107,16 @@ nav.tabs button.on{color:var(--gold);background:rgba(214,177,94,.12)}
 </style>
 </head>
 <body data-theme="navy" data-style="luxury">
-<div id="app"></div>
+<div id="app"><div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Tahoma,sans-serif;color:#F5F0E6;background:#0B1424"><div style="font-size:22px;font-weight:800;color:#D6B15E">حسابداری شرکت ساختمانی</div><div>در حال بارگذاری…</div></div></div>
 <div id="printArea"></div>
 <script>
 'use strict';
 /* ================= Supabase ================= */
 const SUPABASE_URL='https://fkaoqsaceuhyclmpfkcd.supabase.co';
 const SUPABASE_KEY='sb_publishable_23y6qm2w-PtAhGpJVA7D3w_Fyv5Qkwr';
-const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let sb=null;
+function loadScript(src,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms||9000);const el=document.createElement('script');el.src=src;el.onload=()=>{clearTimeout(t);res()};el.onerror=()=>{clearTimeout(t);rej(new Error('load'))};document.head.appendChild(el)})}
+async function ensureSb(){if(sb)return sb;const cdns=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js'];for(const c of cdns){try{await loadScript(c,9000);if(window.supabase&&window.supabase.createClient){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return sb}}catch(e){}}return null}
 const TABLES={projects:'projects',accounts:'accounts',ledger:'ledger',expenses:'expenses',weeks:'weeks',rows:'attendance_rows'};
 const COLLS=Object.keys(TABLES);
 
@@ -1562,7 +1563,8 @@ function render(){
 }
 async function init(){
   applyTheme();
-  if(!sb){render();return;}
+  await ensureSb();
+  if(!sb){document.getElementById('app').innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Tahoma,sans-serif;color:#F5F0E6;background:#0B1424;text-align:center;padding:20px"><div style="font-size:20px;font-weight:800;color:#D6B15E">حسابداری شرکت ساختمانی</div><div>اتصال اینترنت ضعیف است و برنامه بارگذاری نشد.</div><button onclick="location.reload()" style="background:#D6B15E;color:#0B1424;border:0;border-radius:12px;padding:12px 28px;font-size:16px;font-weight:700">تلاش دوباره</button></div>';return;}
   const {data}=await sb.auth.getSession();
   user=data.session?data.session.user:null;
   render();
