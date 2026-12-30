@@ -62,8 +62,8 @@ h1{font-size:22px;margin:8px 0 14px} h2{font-size:18px;margin:4px 0 12px;color:v
 .stat{display:flex;gap:12px;flex-wrap:wrap}
 .stat .box{flex:1 1 150px;background:var(--card2);border:1px solid var(--grid);border-radius:14px;padding:12px}
 .stat .num{font-size:20px;font-weight:900;color:var(--gold);direction:ltr;text-align:right;overflow-wrap:anywhere}
-.stat .box.usd-total{border:2px solid var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
-.stat .box.usd-total .num{font-size:26px}
+.stat .box.usd-total,.stat .box.afn-total{border:2px solid var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.stat .box.usd-total .num,.stat .box.afn-total .num{font-size:clamp(17px,5.6vw,26px);white-space:nowrap;overflow-wrap:normal}
 .stat .box .box-title{font-weight:800}
 .tablewrap{overflow-x:auto;border:1px solid var(--grid);border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
@@ -393,7 +393,7 @@ function accountTotals(accId){
 function projectExpenses(pid){return alive(DB.expenses).filter(e=>String(e.projectId)===String(pid)&&e.kind!=='settlement');}
 function expenseTotals(list){return{afn:list.reduce((s,e)=>s+(Number(e.afn)||0),0),usd:list.reduce((s,e)=>s+(Number(e.usd)||0),0)};}
 function expenseSummaryCards(total){
-  return `<div class="box"><div class="muted box-title">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">افغانی (حساب‌ها شامل نیست)</div></div>
+  return `<div class="box afn-total"><div class="muted box-title">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">افغانی (حساب‌ها شامل نیست)</div></div>
       <div class="box usd-total"><div class="muted box-title">💵 مجموع مصارف دالر</div><div class="num">$${fmt(total.usd)}</div><div class="muted">دالر (حساب‌ها شامل نیست)</div></div>`;
 }
 function currentProject(){
@@ -470,8 +470,8 @@ function viewProjects(){
       ${open?`<div class="row" style="margin-top:10px"><button class="btn small" onclick="go('project',{projectId:${p.id}})">باز کردن پروژه</button></div>
       ${p.note?`<p class="muted">${esc(p.note)}</p>`:''}
       <div class="stat" style="margin-top:10px">
+        ${expenseSummaryCards(exp)}
         <div class="box"><div class="muted">حساب‌ها</div><div class="num">${accs.length}</div></div>
-        <div class="box"><div class="muted">جمع مصارف</div><div class="num">${fmt(exp.afn)}</div><div class="muted">افغانی${exp.usd?' + '+fmt(exp.usd)+' دالر':''}</div></div>
         <div class="box"><div class="muted">جمع بردگی حساب‌ها</div><div class="num">${fmt(bA)}</div><div class="muted">افغانی${bU?' + '+fmt(bU)+' دالر':''}</div></div>
       </div>
       <div class="row" style="margin-top:12px">
