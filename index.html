@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-attendance-sections-v6">
+<meta name="app-version" content="2027-01-02-attendance-sections-v7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -188,8 +188,10 @@ tr.month-band td{background:var(--head);color:var(--gold);font-weight:900}
   .compact-stat .muted{font-size:11px;line-height:1.35}
   .month-head .badge{display:none}
   .excel-card h2{font-size:15px;margin-bottom:5px}
-  .sheet-tabs{padding-top:2px;margin-top:3px}
-  .sheet-tab{padding:5px 11px;min-height:32px}
+  .sheet-tabs{padding:2px 0 0;margin-top:3px;overflow-x:visible;gap:4px}
+  .sheet-tab{flex:.92 1 0;min-width:0;padding:5px 1px;min-height:32px;font-size:11px;letter-spacing:-.3px;white-space:nowrap;text-align:center;overflow:hidden}
+  .sheet-tab:last-child{flex:1.42 1 0}
+  html,body{overflow-x:hidden}
   .sticky-total{bottom:70px}
 }
 
@@ -238,6 +240,25 @@ tr.att-total td{background:var(--head);font-weight:900;color:var(--gold);border-
 .att-toolbar .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
 .att-toolbar input{min-height:36px;padding:6px 10px}
 .att-toolbar select{min-height:36px;padding:5px 8px}
+@media(max-width:640px){
+  /* Attendance readability: short headers, tabs fit, toolbar snaps whole */
+  table.att-table{font-size:11px}
+  table.att-table th{font-size:8.8px;line-height:1.3;padding:4px 0;letter-spacing:-.4px;overflow-wrap:normal;word-break:keep-all}
+  table.att-table th:first-child,table.att-table th:last-child{font-size:8.2px}
+  table.att-table th.att-day-h{font-size:11.5px;font-weight:900}
+  table.att-table td{padding:2.5px 0}
+  table.att-table td.num{font-size:9.8px;letter-spacing:-.4px}
+  table.att-table tr.att-total td{font-size:9.5px;letter-spacing:-.4px}
+  table.att-table .att-name{font-size:10.5px}
+  table.att-table .att-name small{font-size:9px}
+  .daybtn{min-height:22px;font-size:11px}
+  .att-toolbar{flex-wrap:wrap;overflow-x:visible;gap:6px;padding-bottom:6px}
+  .att-toolbar .btn{flex:0 1 auto;min-height:33px;padding:5px 8px;font-size:12.5px;white-space:nowrap}
+  .att-toolbar input{flex:1 1 92px;min-width:0;min-height:33px}
+  .att-toolbar select{flex:0 1 auto;width:120px;max-width:120px;min-height:33px;font-size:12px;padding:5px 6px}
+  .week-chips{scroll-snap-type:x proximity}
+  .week-chip{scroll-snap-align:start}
+}
 @media(min-width:641px){
   table.att-table{font-size:13px}
   table.att-table th{font-size:12px}
@@ -1027,11 +1048,11 @@ function attendanceTable(w){
   }).join('');
   if(!all.length)return '<p class="muted">کارگری در این هفته نیست. با دکمهٔ «+ کارگر» اضافه کن.</p>';
   return `<div class="tablewrap att-wrap"><table class="att-table">
-    <colgroup><col style="width:3.8%"><col style="width:16.5%">${'<col style="width:3.8%">'.repeat(7)}<col style="width:4.4%"><col style="width:5.6%"><col style="width:8.4%"><col style="width:8.4%"><col style="width:7.4%"><col style="width:8.8%"><col style="width:9.7%"></colgroup>
-    <thead><tr><th>شماره</th><th>نام / نام پدر</th>
-    <th>شنبه</th><th>یک<br>شنبه</th><th>دو<br>شنبه</th><th>سه<br>شنبه</th><th>چهار<br>شنبه</th><th>پنج<br>شنبه</th><th>جمعه</th>
-    <th>تعداد<br>روز</th><th>مبلغ<br>فی روز</th><th>حساب<br>این هفته</th><th>بردگی<br>این هفته</th>
-    <th>باقی هفته‌های<br>گذشته</th><th>مبلغ<br>قابل تادیه</th><th>ملاحضات</th></tr></thead>
+    <colgroup><col style="width:7.8%"><col style="width:13.4%">${'<col style="width:3.3%">'.repeat(7)}<col style="width:5.8%"><col style="width:5.4%"><col style="width:8.6%"><col style="width:8.4%"><col style="width:8.2%"><col style="width:8.6%"><col style="width:10.7%"></colgroup>
+    <thead><tr><th title="شماره">شماره</th><th>نام /<br>نام پدر</th>
+    <th class="att-day-h" title="شنبه">ش</th><th class="att-day-h" title="یکشنبه">ی</th><th class="att-day-h" title="دوشنبه">د</th><th class="att-day-h" title="سه‌شنبه">س</th><th class="att-day-h" title="چهارشنبه">چ</th><th class="att-day-h" title="پنجشنبه">پ</th><th class="att-day-h" title="جمعه">ج</th>
+    <th>تعداد<br>روز</th><th>فی<br>روز</th><th>حساب<br>هفته</th><th>بردگی</th>
+    <th>باقی<br>گذشته</th><th>قابل<br>تادیه</th><th>ملاحضات</th></tr></thead>
     <tbody>${rows||'<tr><td colspan="16" class="muted">کارگری با این جستجو پیدا نشد.</td></tr>'}
     <tr class="att-total"><td colspan="9">جمله</td><td class="num">${fmt(tDays)}</td><td></td>
     <td class="num">${fmt(tWork)}</td><td class="num">${fmt(tTaken)}</td><td class="num">${fmt(tPrev)}</td>
@@ -1044,14 +1065,14 @@ function weekChips(p,weeks,activeId){
 function attToolbar(p,w){
   return `<div class="action-scroll att-toolbar">
     ${w?`<button class="btn" onclick="editRow(null)">+ کارگر</button>`:''}
-    <input id="attSearch" placeholder="جستجوی نام کارگر…" value="${esc(attQuery)}" oninput="attQuery=this.value;render();const i=document.getElementById('attSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
-    <button class="btn ghost" onclick="editWeek(null)">+ هفتهٔ جدید</button>
+    <input id="attSearch" placeholder="جستجو…" value="${esc(attQuery)}" oninput="attQuery=this.value;render();const i=document.getElementById('attSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+    <button class="btn ghost" onclick="editWeek(null)">+ هفته</button>
     <button class="btn ghost" onclick="newWeekFromPrev()">هفتهٔ بعد</button>
-    ${w?`<button class="btn ghost" onclick="editWeek(${w.id})">ویرایش هفته</button>
-    <button class="btn ghost" onclick="deleteWeek(${w.id})">حذف هفته</button>`:''}
+    ${w?`<button class="btn ghost" onclick="editWeek(${w.id})">ویرایش</button>
+    <button class="btn ghost" onclick="deleteWeek(${w.id})">حذف</button>`:''}
     ${sortSelect('attendance')}
     <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
-    <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
+    <button class="btn ghost" onclick="exportExcel()">اکسل</button>
   </div>`;
 }
 function viewAttendance(){
@@ -1068,7 +1089,7 @@ function viewAttendance(){
     ${w?`<span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span>`:''}</div>
     ${sheetTabs(p.id,'attendance')}
     ${attToolbar(p,w)}
-    ${weeks.length?weekChips(p,ordered,w?w.id:null):''}
+    ${weeks.length>1?weekChips(p,ordered,w?w.id:null):''}
     ${w?`<div class="card excel-card">${attendanceTable(w)}</div>`
       :'<div class="card">هنوز هفتهٔ حاضری نیست. با «+ هفتهٔ جدید» اولین هفته را بساز.</div>'}`;
 }
