@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-mobile-excel-v4">
+<meta name="app-version" content="2027-01-02-mobile-excel-v5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,12 +171,17 @@ tr.month-band td{background:var(--head);color:var(--gold);font-weight:900}
   .card{padding:11px;margin-bottom:10px}
   table.excel-table{font-size:13px}
   table.excel-table th,table.excel-table td{padding:5px 6px}
-  table.excel-table col.c-no{width:42px} table.excel-table col.c-date{width:68px}
-  table.excel-table col.c-amount-sm{width:94px}
-  table.excel-table col.c-no-sm{width:38px} table.excel-table col.c-date-sm{width:68px}
-  table.excel-table th{font-size:12px}
-  table.excel-table td:nth-child(2){font-size:12px;padding-left:3px;padding-right:3px}
-  table.excel-table col.c-amount{width:112px}
+  table.excel-table col.c-no{width:48px} table.excel-table col.c-date{width:78px}
+  table.excel-table col.c-amount-sm{width:98px}
+  table.excel-table col.c-no-sm{width:46px} table.excel-table col.c-date-sm{width:74px}
+  table.excel-table th{font-size:11.5px;padding-left:3px;padding-right:3px}
+  table.excel-table th:nth-child(1),table.excel-table th:nth-child(2){text-align:center;letter-spacing:0}
+  table.excel-table td:nth-child(1){text-align:center;padding-left:2px;padding-right:2px}
+  table.excel-table td:nth-child(2){font-size:11.5px;text-align:center;padding-left:2px;padding-right:2px}
+  table.excel-table col.c-amount{width:104px}
+  .action-scroll input{flex-basis:128px;font-size:13.5px}
+  .cell-main{font-size:12.5px}.cell-sub{font-size:10.5px}
+  .cur{padding:0 5px;font-size:10px}
   .compact-stat{gap:6px;margin:8px 0}
   .compact-stat .box{padding:6px 8px}
   .compact-stat .num{font-size:15.5px}
@@ -533,7 +538,7 @@ function shell(content){
   const active=(view.name==='project'||view.name==='account')?'projects':view.name;
   return `<header class="top"><div class="topin">
       <div class="logo">🏗️ حسابداری شرکت ساختمانی</div>
-      <div class="searchbox"><input id="globalSearch" placeholder="جستجوی حساب در همهٔ پروژه‌ها…" oninput="globalSearch(this.value)" autocomplete="off">
+      <div class="searchbox"><input id="globalSearch" placeholder="جستجوی حساب…" oninput="globalSearch(this.value)" autocomplete="off">
         <div id="searchResults"></div></div>
       ${themeSelects()}
       <button class="btn ghost small" onclick="doLogout()">خروج</button>
@@ -711,7 +716,7 @@ function viewAccount(){
     <div class="action-scroll">
       <button class="btn" onclick="editLedger(null)">+ ردیف بردگی</button>
       <button class="btn ghost" onclick="addSettlement()">✔ تصفیه</button>
-      <input id="accSearch" placeholder="جستجو در تفصیلات یا گیرنده…" value="${esc(accQuery)}" oninput="accQuery=this.value;render();const i=document.getElementById('accSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      <input id="accSearch" placeholder="جستجو…" value="${esc(accQuery)}" oninput="accQuery=this.value;render();const i=document.getElementById('accSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
       ${sortSelect('account')}
       <button class="btn ghost" onclick="editAccount(${a.id})">ویرایش حساب/طلب</button>
       <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
@@ -854,7 +859,7 @@ function viewExpenses(){
     </div>
     <div class="action-scroll">
       <button class="btn" onclick="editExpense(null)">+ مصرف جدید</button>
-      <input id="expSearch" placeholder="جستجو در مصارف و فاکتور…" value="${esc(expQuery)}" oninput="expQuery=this.value;render();const i=document.getElementById('expSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      <input id="expSearch" placeholder="جستجو…" value="${esc(expQuery)}" oninput="expQuery=this.value;render();const i=document.getElementById('expSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
       ${sortSelect('expenses')}
       <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
       <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
