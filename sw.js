@@ -1,7 +1,7 @@
-/* حسابداری شرکت ساختمانی — service worker v11 (2027-01-02)
+/* حسابداری شرکت ساختمانی — service worker v12 (2027-01-02)
    Network-first for the page so a new version is never trapped behind an
    old cache; cache is only an offline fallback. Bump VERSION on release. */
-const VERSION = 'ca-v11-2027-01-02-expenses-amount-center';
+const VERSION = 'ca-v12-2027-01-02-old-ledger-review';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -934,6 +934,98 @@ async function saveLedgerLinked(acc,existingLedger,vals){
   }
   return true;
 }
+/* ===== بررسی بردگی‌های قدیمی (2027-01-02) =====
+   بردگی‌های قبل از قاعدهٔ پیوند، یکی‌یکی و فقط با تأیید کاربر به مصارف
+   عمومی می‌آیند؛ هیچ‌چیز دسته‌ای اضافه نمی‌شود. «رد کن» یعنی در بررسی
+   بعدی دوباره می‌آید. انجام‌شده‌ها همان لحظه ذخیره می‌شوند. */
+function unlinkedOldLedger(pid){
+  const accIds=new Set(alive(DB.accounts).filter(a=>String(a.projectId)===String(pid)).map(a=>String(a.id)));
+  return alive(DB.ledger).filter(r=>r.kind!=='settlement'&&accIds.has(String(r.accountId))
+    &&((Number(r.afn)||0)!==0||(Number(r.usd)||0)!==0)&&!linkedExpenseFor(r.id))
+    .sort((a,b)=>(jalaliKey(a.date)-jalaliKey(b.date))||((a.sort||0)-(b.sort||0))||(a.id-b.id));
+}
+function oldLedgerReviewItem(acc,led,pos,total){
+  return new Promise(res=>{
+    const vals={date:led.date||'',details:led.details||'',receiver:led.receiver||'',
+      afn:Number(led.afn)||0,usd:Number(led.usd)||0,expDetails:ledgerExpenseDetails(acc,led.details)};
+    const candidates=dupExpenseCandidates(acc.projectId,vals,null);
+    const exist=candidates[0]||null;
+    const d=openModal(`<h2>🔍 بررسی بردگی‌های قدیمی</h2>
+      <p class="muted">مورد ${fmt(pos)} از ${fmt(total)} — هر مورد فقط با تأیید خودت در مصارف عمومی ثبت می‌شود.</p>
+      <div class="form-preview" style="line-height:1.9">
+        <b>${esc(acc.name)}</b>${acc.role?' <span class="muted">('+esc(acc.role)+')</span>':''}<br>
+        تاریخ: ${esc(led.date||'—')} | مبلغ: <b>${money(led.afn,led.usd)}</b><br>
+        تفصیلات: ${esc(led.details||'بدون تفصیلات')}${led.receiver?'<br>گیرندهٔ پول: '+esc(led.receiver):''}
+      </div>
+      ${exist?`<p style="line-height:1.9">⚠️ در مصارف عمومی همین پروژه ردیفی با <b>همان تاریخ و همان مبلغ</b> هست:</p>
+      <div class="form-preview">${esc(exist.date||'')} — ${esc(exist.details||'بدون تفصیلات')}${exist.invoiceNote?'<br><span class="muted">توضیحات فاکتور: '+esc(exist.invoiceNote)+'</span>':''}<br><b>${money(exist.afn,exist.usd)}</b>${candidates.length>1?'<br><span class="muted">و '+(candidates.length-1)+' ردیف مشابه دیگر</span>':''}</div>
+      <p class="muted" style="line-height:1.9">اگر همان پول است، دوباره ثبت نمی‌شود و جمع مصارف عوض نمی‌شود. اگر پول جدا است، ردیف تازه ثبت می‌شود. می‌توانی تاریخ/مبلغ/تفصیلات را همین‌جا ویرایش کنی و بعد اعمال کنی.</p>`
+      :`<p class="muted" style="line-height:1.9">ردیف هم‌تاریخ و هم‌مبلغی در مصارف عمومی پیدا نشد. با «ثبت در مصارف عمومی» همین مبلغ یک بار به جمع مصارف اضافه می‌شود.</p>`}
+      <div class="field"><label>تاریخ (هجری شمسی)</label><input id="oldDate" value="${esc(vals.date)}"></div>
+      <div class="field"><label>تفصیلات در مصارف عمومی</label><input id="oldDetails" value="${esc(vals.expDetails)}"></div>
+      <div class="frow"><div class="field"><label>مبلغ افغانی</label><input id="oldAfn" type="number" inputmode="decimal" step="any" value="${vals.afn}"></div>
+      <div class="field"><label>مبلغ دالر</label><input id="oldUsd" type="number" inputmode="decimal" step="any" value="${vals.usd}"></div></div>
+      <p class="muted" id="oldWarn" style="color:var(--red)"></p>
+      <div class="row" style="margin-top:10px">
+        ${exist?`<button class="btn" id="oldSame">همان است، دوباره ثبت نکن</button>
+        <button class="btn ghost" id="oldSeparate">جدا است، ثبت کن</button>`
+        :`<button class="btn" id="oldRegister">ثبت در مصارف عمومی</button>`}
+        <button class="btn ghost" id="oldSkip">رد کن، بعداً</button>
+        <button class="btn ghost" id="oldStop">توقف بررسی</button>
+      </div>`);
+    const collect=()=>({date:toLatin(d.querySelector('#oldDate').value.trim()),
+      expDetails:d.querySelector('#oldDetails').value.trim(),
+      afn:parseAmount(d.querySelector('#oldAfn').value),
+      usd:parseAmount(d.querySelector('#oldUsd').value),
+      details:vals.details,receiver:vals.receiver});
+    const done=out=>{closeModal();res(out);};
+    d.addEventListener('click',e=>{if(e.target===d)res({choice:'stop'});});
+    const sameBtn=d.querySelector('#oldSame');
+    if(sameBtn)sameBtn.onclick=()=>{
+      const v=collect();
+      if(!sameMoneyDate(v,exist)){d.querySelector('#oldWarn').textContent='تاریخ یا مبلغ را عوض کرده‌ای و دیگر با ردیف موجود یکی نیست؛ یا به همان تاریخ و مبلغ برگرد، یا «جدا است، ثبت کن» را بزن.';return;}
+      done({choice:'same',vals:v,exist:exist});
+    };
+    const sepBtn=d.querySelector('#oldSeparate');
+    if(sepBtn)sepBtn.onclick=()=>done({choice:'separate',vals:collect()});
+    const regBtn=d.querySelector('#oldRegister');
+    if(regBtn)regBtn.onclick=()=>done({choice:'separate',vals:collect()});
+    d.querySelector('#oldSkip').onclick=()=>done({choice:'skip'});
+    d.querySelector('#oldStop').onclick=()=>done({choice:'stop'});
+  });
+}
+async function reviewOldLedger(pid){
+  const queue=unlinkedOldLedger(pid).map(r=>r.id);
+  if(!queue.length){toast('همهٔ بردگی‌ها بررسی شده‌اند ✅');return;}
+  let doneCount=0,skipped=0,stopped=false;
+  for(let i=0;i<queue.length;i++){
+    const led=byId('ledger',queue[i]);
+    if(!led||led.deletedAt||linkedExpenseFor(led.id))continue;
+    const acc=byId('accounts',led.accountId);
+    if(!acc||acc.deletedAt)continue;
+    const ans=await oldLedgerReviewItem(acc,led,i+1,queue.length);
+    if(!ans||ans.choice==='stop'){stopped=true;break;}
+    if(ans.choice==='skip'){skipped++;continue;}
+    const v=ans.vals;
+    Object.assign(led,{date:v.date,afn:Number(v.afn)||0,usd:Number(v.usd)||0});
+    persist('ledger',led);
+    if(ans.choice==='same'&&ans.exist){
+      if(ans.exist.linkedLedgerId&&String(ans.exist.linkedLedgerId)!==String(led.id)){
+        ans.exist.linkedLedgerIds=Array.from(new Set([...(ans.exist.linkedLedgerIds||[]),led.id]));
+      }else{
+        ans.exist.linkedLedgerId=led.id;ans.exist.linkedAccountId=acc.id;ans.exist.linkMode='shared';
+      }
+      persist('expenses',ans.exist);
+    }else{
+      makeLinkedExpense(acc,led,v);
+    }
+    doneCount++;
+  }
+  render();
+  const left=unlinkedOldLedger(pid).length;
+  if(!left)toast('همهٔ بردگی‌ها بررسی شده‌اند ✅');
+  else toast((stopped?'بررسی متوقف شد؛ ':'')+fmt(doneCount)+' مورد ثبت/پیوند شد، '+fmt(left)+' بردگی قدیمی هنوز مانده است');
+}
 function editLedger(id,kind){
   const a=byId('accounts',view.accountId);
   const r=id?byId('ledger',id):{date:jalaliStr(todayJalali()),details:'',receiver:'',afn:0,usd:0};
@@ -1078,6 +1170,7 @@ function viewExpenses(){
     </div>
     <div class="action-scroll">
       <button class="btn" onclick="editExpense(null)">+ مصرف جدید</button>
+      <button class="btn ghost" onclick="reviewOldLedger(${p.id})">🔍 بررسی بردگی‌های قدیمی (${fmt(unlinkedOldLedger(p.id).length)})</button>
       <input id="expSearch" placeholder="جستجو…" value="${esc(expQuery)}" oninput="expQuery=this.value;render();const i=document.getElementById('expSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
       ${sortSelect('expenses')}
       <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
