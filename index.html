@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-mobile-excel-v5">
+<meta name="app-version" content="2027-01-02-attendance-sections-v6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -161,10 +161,10 @@ tr.month-band td{background:var(--head);color:var(--gold);font-weight:900}
 .modal label{font-size:13.5px}
 @media(max-width:640px){
   .wrap{padding:8px 8px 150px}
-  .topin{padding:7px 8px;gap:6px}
+  .topin{padding:5px 8px;gap:5px}
   .logo{font-size:15px}
   .searchbox{flex:1 1 150px;max-width:none;order:3}
-  .searchbox input{padding:8px 10px;font-size:14px}
+  .searchbox input{padding:6px 10px;font-size:14px}
   .topin select{max-width:104px;padding:6px 7px;font-size:12px}
   .topin .btn.small{padding:7px 10px}
   h1{font-size:20px;margin:4px 0 8px}
@@ -188,9 +188,62 @@ tr.month-band td{background:var(--head);color:var(--gold);font-weight:900}
   .compact-stat .muted{font-size:11px;line-height:1.35}
   .month-head .badge{display:none}
   .excel-card h2{font-size:15px;margin-bottom:5px}
-  .sheet-tabs{padding-top:5px;margin-top:5px}
-  .sheet-tab{padding:6px 12px;min-height:36px}
+  .sheet-tabs{padding-top:2px;margin-top:3px}
+  .sheet-tab{padding:5px 11px;min-height:32px}
   .sticky-total{bottom:70px}
+}
+
+/* Attendance exact Excel sheet + sections (2027-01-02) */
+.att-wrap{overflow-x:visible;border-radius:10px}
+table.att-table{min-width:0;width:100%;table-layout:fixed;font-size:10.5px;line-height:1.35}
+table.att-table th,table.att-table td{padding:3px 1.5px;vertical-align:middle;text-align:center;overflow:hidden}
+table.att-table th{font-size:9px;white-space:normal;line-height:1.3;color:var(--gold)}
+table.att-table td.num{font-size:10px;letter-spacing:-.2px;padding-left:1px;padding-right:1px}
+table.att-table .att-name{text-align:right;font-weight:800;font-size:10.5px;line-height:1.2;cursor:pointer}
+.att-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+table.att-table .att-name small{color:var(--muted);font-weight:400;font-size:8.5px}
+table.att-table .att-note{font-size:10px;font-weight:700}
+.daybtn{display:block;width:100%;min-height:24px;background:transparent;border:1px dashed var(--grid);border-radius:7px;font-size:11.5px;font-weight:900;padding:2px 0;color:var(--text)}
+.daybtn:active{background:rgba(214,177,94,.2)}
+.daybtn.p{color:var(--green)} .daybtn.a{color:var(--red)} .daybtn.h{color:#ffb43c} .daybtn.e{color:var(--muted)}
+tr.att-total td{background:var(--head);font-weight:900;color:var(--gold);border-top:2px solid var(--gold)}
+.week-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}
+.week-chips::-webkit-scrollbar{display:none}
+.week-chip{flex:0 0 auto;border:1px solid var(--grid);background:var(--card);color:var(--muted);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:800;min-height:32px}
+.week-chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.sec-list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 10px}
+.sec-row{padding:7px 12px;border-bottom:1px solid var(--grid);cursor:pointer}
+.sec-row:last-child{border-bottom:none}
+.sec-row:nth-child(even){background:rgba(127,127,127,.05)}
+.sec-row:active{background:rgba(214,177,94,.13)}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sec-name{font-size:15px;font-weight:900}
+.sec-meta{color:var(--muted);font-size:12px;margin-top:1px}
+.sec-amounts{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.sec-amounts b{color:var(--text);direction:ltr;unicode-bidi:embed}
+.sec-bar{height:8px;background:rgba(127,127,127,.22);border-radius:99px;overflow:hidden;margin-top:7px}
+.sec-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:99px}
+.bigdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.bigday{background:var(--card2);border:1px solid var(--grid);border-radius:12px;text-align:center;padding:9px 2px;font-size:11.5px;color:var(--muted);width:100%}
+.bigday b{display:block;font-size:21px;margin:5px 0}
+.bigday small{font-size:10.5px;line-height:1.35;display:block}
+.calc-table{width:100%;min-width:0;font-size:14.5px}
+.calc-table td{padding:9px 6px}
+.calc-table td:last-child{text-align:left;font-weight:900;direction:ltr;white-space:nowrap}
+.att-head{flex-wrap:nowrap!important}
+.att-head h1{font-size:19px;white-space:nowrap}
+.att-head .badge{white-space:nowrap;font-size:11px;padding:2px 8px}
+.att-sticky{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;font-size:11.5px;padding:6px 9px;scrollbar-width:none}
+.att-sticky::-webkit-scrollbar{display:none}
+.att-toolbar .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+.att-toolbar input{min-height:36px;padding:6px 10px}
+.att-toolbar select{min-height:36px;padding:5px 8px}
+@media(min-width:641px){
+  table.att-table{font-size:13px}
+  table.att-table th{font-size:12px}
+  table.att-table td.num{font-size:12.5px}
+  table.att-table .att-name{font-size:13.5px}
+  .daybtn{min-height:34px;font-size:14px}
 }
 @media print{
   body{background:#fff;color:#000}
@@ -309,10 +362,10 @@ if(typeof module!=='undefined'&&module.exports){module.exports={toLatin,fmt,norm
 /* ================= State ================= */
 let DB={projects:[],accounts:[],ledger:[],expenses:[],weeks:[],rows:[]};
 let user=null, loaded=false, accessWarn=false;
-let view={name:'projects',projectId:null,accountId:null,weekId:null};
+let view={name:'projects',projectId:null,accountId:null,weekId:null,rowId:null,section:null};
 let sortMode=JSON.parse(localStorage.getItem('ca_sorts')||'{}');
 let expandedMonths=new Set(), expandedDays=new Set(), openCards=new Set(), daysInit=false, showSettled=false, latestRange='today', expQuery='', accQuery='';
-let chatLog=[], importParts=null, importDupSkip=true;
+let chatLog=[], importParts=null, importDupSkip=true, attQuery='', secQuery='', presetRole='';
 const $=s=>document.querySelector(s);
 const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(c,id)=>DB[c].find(x=>String(x.id)===String(id));
@@ -361,7 +414,7 @@ function rowNumbers(list){
 }
 function sheetTabs(pid,active){
   const t=(key,label,viewName)=>`<button class="sheet-tab ${active===key?'on':''}" onclick="go('${viewName}',{projectId:${pid}})">${label}</button>`;
-  return `<div class="sheet-tabs" role="tablist">${t('expenses','مصارف','expenses')}${t('accounts','حساب‌ها','project')}${t('attendance','حاضری','attendance')}${t('latest','آخرین مصارف','latest')}</div>`;
+  return `<div class="sheet-tabs" role="tablist">${t('expenses','مصارف','expenses')}${t('accounts','حساب‌ها','project')}${t('attendance','حاضری','attendance')}${t('sections','بخش‌ها','sections')}${t('latest','آخرین مصارف','latest')}</div>`;
 }
 function cacheSave(){try{localStorage.setItem('ca_cache',JSON.stringify({db:DB,at:Date.now()}));}catch(e){}}
 function cacheLoad(){try{const c=JSON.parse(localStorage.getItem('ca_cache')||'null');if(c&&c.db){DB=c.db;return true;}}catch(e){}return false;}
@@ -517,7 +570,7 @@ function currentProject(){
   const ps=alive(DB.projects).filter(p=>!p.archived);
   return ps[0]||alive(DB.projects)[0]||null;
 }
-function go(name,extra){view=Object.assign({name:name,projectId:view.projectId,accountId:null,weekId:null},extra||{});render();window.scrollTo(0,0);}
+function go(name,extra){view=Object.assign({name:name,projectId:view.projectId,accountId:null,weekId:null,rowId:null,section:null},extra||{});render();window.scrollTo(0,0);}
 
 /* ================= Shell ================= */
 const THEMES=[['navy','سرمه‌ای'],['charcoal','زغالی'],['forest','سبز جنگلی'],['purple','بنفش'],['brown','قهوه‌ای/کهربایی'],['black','مشکی خالص'],['light','روشن']];
@@ -535,7 +588,7 @@ function themeSelects(){
 }
 function shell(content){
   const tabs=[['projects','🏗️','پروژه‌ها'],['expenses','🧾','مصارف'],['latest','🕐','آخرین مصارف'],['attendance','📋','حاضری'],['more','☰','بیشتر']];
-  const active=(view.name==='project'||view.name==='account')?'projects':view.name;
+  const active=(view.name==='project'||view.name==='account'||view.name==='sections'||view.name==='section')?'projects':(view.name==='week'||view.name==='worker')?'attendance':view.name;
   return `<header class="top"><div class="topin">
       <div class="logo">🏗️ حسابداری شرکت ساختمانی</div>
       <div class="searchbox"><input id="globalSearch" placeholder="جستجوی حساب…" oninput="globalSearch(this.value)" autocomplete="off">
@@ -663,7 +716,7 @@ function viewProject(){
       :'<p class="muted">هنوز حسابی در این پروژه نیست.</p>'}</div>`;
 }
 function editAccount(id){
-  const a=id?byId('accounts',id):{name:'',fatherName:'',role:'',note:'',claimAfn:0,claimUsd:0};
+  const a=id?byId('accounts',id):{name:'',fatherName:'',role:presetRole||'',note:'',claimAfn:0,claimUsd:0};presetRole='';
   openForm(id?'ویرایش حساب':'حساب جدید',[
     {k:'name',label:'نام شخص'},{k:'fatherName',label:'نام پدر'},{k:'role',label:'بخش کاری (مثل قالب‌کار)'},
     {k:'claimAfn',label:'طلب/کارکرد (افغانی)',type:'number'},{k:'claimUsd',label:'طلب/کارکرد (دالر)',type:'number'},
@@ -947,6 +1000,60 @@ function rowCalc(r){
   const remaining=total-(Number(r.taken)||0);
   return{days:days,dc:dc,work:work,total:total,remaining:remaining};
 }
+function attDayBtn(r,di,v){
+  const n=Number(v);
+  let cls='e',txt='—';
+  if(v!=null&&v!==''&&isFinite(n)){ if(n>=1){cls='p';txt='1';} else if(n>0){cls='h';txt='0.5';} else {cls='a';txt='x';} }
+  return `<button type="button" class="daybtn ${cls}" aria-label="${WEEKDAYS[di]} — ${esc(r.name)}" onclick="openDayChooser(${r.id},${di})">${txt}</button>`;
+}
+function attendanceTable(w){
+  const all=weekRows(w.id);
+  let rs=all;
+  if(attQuery){const q=normFa(attQuery);rs=all.filter(r=>normFa((r.name||'')+' '+(r.fatherName||'')).includes(q));}
+  let tDays=0,tWork=0,tTaken=0,tPrev=0,tPay=0;
+  const rows=rs.map(r=>{
+    const c=rowCalc(r);
+    const i=all.indexOf(r);
+    tDays+=c.dc;tWork+=c.work;tTaken+=Number(r.taken)||0;tPrev+=Number(r.prevRemaining)||0;tPay+=c.remaining;
+    const settled=c.remaining<=0;
+    return `<tr><td>${i+1}</td>
+      <td class="att-name" onclick="go('worker',{projectId:${w.projectId},weekId:${w.id},rowId:${r.id}})" title="جزئیات کارگر"><span class="att-nm">${esc(r.name)}${r.fatherName?` <small>${esc(r.fatherName)}</small>`:''}</span></td>
+      ${WEEKDAYS.map((d,di)=>`<td style="padding:2px 1px">${attDayBtn(r,di,c.days[di])}</td>`).join('')}
+      <td class="num">${fmt(c.dc)}</td><td class="num">${fmt(r.dailyRate||0)}</td>
+      <td class="num">${fmt(c.work)}</td><td class="num">${fmt(r.taken||0)}</td>
+      <td class="num">${fmt(r.prevRemaining||0)}</td>
+      <td class="num" style="font-weight:900;color:${settled?'var(--green)':'var(--text)'}">${fmt(c.remaining)}</td>
+      <td class="att-note" style="color:${settled?'var(--green)':'var(--red)'}">${settled?'تصفیه شد':'باقی'}</td></tr>`;
+  }).join('');
+  if(!all.length)return '<p class="muted">کارگری در این هفته نیست. با دکمهٔ «+ کارگر» اضافه کن.</p>';
+  return `<div class="tablewrap att-wrap"><table class="att-table">
+    <colgroup><col style="width:3.8%"><col style="width:16.5%">${'<col style="width:3.8%">'.repeat(7)}<col style="width:4.4%"><col style="width:5.6%"><col style="width:8.4%"><col style="width:8.4%"><col style="width:7.4%"><col style="width:8.8%"><col style="width:9.7%"></colgroup>
+    <thead><tr><th>شماره</th><th>نام / نام پدر</th>
+    <th>شنبه</th><th>یک<br>شنبه</th><th>دو<br>شنبه</th><th>سه<br>شنبه</th><th>چهار<br>شنبه</th><th>پنج<br>شنبه</th><th>جمعه</th>
+    <th>تعداد<br>روز</th><th>مبلغ<br>فی روز</th><th>حساب<br>این هفته</th><th>بردگی<br>این هفته</th>
+    <th>باقی هفته‌های<br>گذشته</th><th>مبلغ<br>قابل تادیه</th><th>ملاحضات</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="16" class="muted">کارگری با این جستجو پیدا نشد.</td></tr>'}
+    <tr class="att-total"><td colspan="9">جمله</td><td class="num">${fmt(tDays)}</td><td></td>
+    <td class="num">${fmt(tWork)}</td><td class="num">${fmt(tTaken)}</td><td class="num">${fmt(tPrev)}</td>
+    <td class="num">${fmt(tPay)}</td><td></td></tr></tbody></table></div>
+    <div class="sticky-total att-sticky"><span>حساب هفته: <b>${fmt(tWork)} افغانی</b></span><span>بردگی: <b>${fmt(tTaken)}</b></span><span>قابل تادیه: <b>${fmt(tPay)}</b></span></div>`;
+}
+function weekChips(p,weeks,activeId){
+  return `<div class="week-chips">${weeks.map(w=>`<button class="week-chip ${String(w.id)===String(activeId)?'on':''}" onclick="go('week',{projectId:${p.id},weekId:${w.id}})">${esc(w.title||((w.fromDate||'')+' تا '+(w.toDate||'')))}</button>`).join('')}</div>`;
+}
+function attToolbar(p,w){
+  return `<div class="action-scroll att-toolbar">
+    ${w?`<button class="btn" onclick="editRow(null)">+ کارگر</button>`:''}
+    <input id="attSearch" placeholder="جستجوی نام کارگر…" value="${esc(attQuery)}" oninput="attQuery=this.value;render();const i=document.getElementById('attSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+    <button class="btn ghost" onclick="editWeek(null)">+ هفتهٔ جدید</button>
+    <button class="btn ghost" onclick="newWeekFromPrev()">هفتهٔ بعد</button>
+    ${w?`<button class="btn ghost" onclick="editWeek(${w.id})">ویرایش هفته</button>
+    <button class="btn ghost" onclick="deleteWeek(${w.id})">حذف هفته</button>`:''}
+    ${sortSelect('attendance')}
+    <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
+    <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
+  </div>`;
+}
 function viewAttendance(){
   const p=byId('projects',view.projectId)||currentProject();
   if(!p)return viewProjects();
@@ -954,25 +1061,16 @@ function viewAttendance(){
   const weeks=alive(DB.weeks).filter(w=>String(w.projectId)===String(p.id))
     .sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate)||(b.sort||0)-(a.sort||0));
   const mode=sortMode['attendance']||'newest';
-  if(mode==='oldest'||mode==='date')weeks.reverse();
-  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">حاضری هفتگی</h1>
-    <span class="sp"></span>${sortSelect('attendance')}</div>
+  const ordered=(mode==='oldest'||mode==='date')?weeks.slice().reverse():weeks;
+  const w=ordered[0]||null;
+  if(w)view.weekId=w.id;
+  return `<div class="row att-head"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← پروژه</button><h1 style="margin:0">حاضری هفتگی</h1>
+    ${w?`<span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span>`:''}</div>
     ${sheetTabs(p.id,'attendance')}
-    <div class="row" style="margin:14px 0"><button class="btn" onclick="editWeek(null)">+ هفتهٔ جدید</button>
-    ${weeks.length?`<button class="btn ghost" onclick="newWeekFromPrev()">هفتهٔ بعد از روی آخرین هفته</button>`:''}</div>
-    ${weeks.length?weeks.map(w=>{
-      const rs=weekRows(w.id);
-      let totWork=0,totTaken=0,totRem=0;
-      rs.forEach(r=>{const c=rowCalc(r);totWork+=c.work;totTaken+=Number(r.taken)||0;totRem+=c.remaining;});
-      const open=openCards.has('week'+w.id);
-      return `<div class="card"><div class="card-head" onclick="toggleCard('week${w.id}')" role="button" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span><h2 style="margin:0">${esc(w.title||'هفتهٔ حاضری')}</h2>
-        <span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span><span class="badge">${rs.length} کارگر</span><span class="sp"></span>
-        <b>باقی: ${fmt(totRem)} افغانی</b></div>
-        ${open?`<p class="muted">کارکرد هفته: ${fmt(totWork)} افغانی | بردگی هفته: ${fmt(totTaken)} | باقی: ${fmt(totRem)}</p>
-        <div class="row"><button class="btn small" onclick="go('week',{projectId:${p.id},weekId:${w.id}})">باز کردن هفته</button>
-        <button class="btn ghost small" onclick="editWeek(${w.id})">ویرایش هفته</button>
-        <button class="btn ghost small" onclick="deleteWeek(${w.id})">حذف هفته</button></div>`:''}</div>`;
-    }).join(''):'<div class="card">هنوز هفتهٔ حاضری نیست.</div>'}`;
+    ${attToolbar(p,w)}
+    ${weeks.length?weekChips(p,ordered,w?w.id:null):''}
+    ${w?`<div class="card excel-card">${attendanceTable(w)}</div>`
+      :'<div class="card">هنوز هفتهٔ حاضری نیست. با «+ هفتهٔ جدید» اولین هفته را بساز.</div>'}`;
 }
 function editWeek(id){
   const today=todayJalali(),start=jalaliWeekStart(today);
@@ -1059,36 +1157,61 @@ function viewWeek(){
   const w=byId('weeks',view.weekId);
   if(!w)return viewAttendance();
   const p=byId('projects',w.projectId);
-  const rs=weekRows(w.id);
-  let tWork=0,tTaken=0,tRem=0;
-  const rows=rs.map((r,i)=>{
-    const c=rowCalc(r);tWork+=c.work;tTaken+=Number(r.taken)||0;tRem+=c.remaining;
-    const settled=c.remaining<=0;
-    return `<tr><td>${i+1}</td><td class="taprow" onclick="editRow(${r.id})" title="ویرایش کارگر"><b>${esc(r.name)}</b>${r.fatherName?'<div class="muted">ولد '+esc(r.fatherName)+'</div>':''}<div class="muted">✎ ویرایش</div></td>
-      ${WEEKDAYS.map((d,di)=>`<td style="text-align:center;padding:4px"><button type="button" class="daycell" aria-label="${d} — ${esc(r.name)}" onclick="openDayChooser(${r.id},${di})">${dayMark(c.days[di])}</button></td>`).join('')}
-      <td class="num">${fmt(r.dailyRate||0)}</td><td class="num">${fmt(c.dc)}</td>
-      <td class="num">${fmt(c.work)}</td><td class="num">${fmt(r.prevRemaining||0)}</td>
-      <td class="num">${fmt(c.total)}</td><td class="num">${fmt(r.taken||0)}</td>
-      <td class="num"><b>${fmt(c.remaining)}</b></td>
-      <td><span class="badge ${settled?'green':'red'}">${settled?'تصفیه شد':'باقی'}</span></td>
-      <td style="white-space:nowrap"><button class="btn ghost small" onclick="editRow(${r.id})">ویرایش</button>
-      <button class="btn ghost small" onclick="deleteRow(${r.id})">حذف</button></td></tr>`;
-  }).join('');
-  return `<div class="row"><button class="btn ghost small" onclick="go('attendance',{projectId:${w.projectId}})">← حاضری</button>
-    <h1 style="margin:0">${esc(w.title||'هفتهٔ حاضری')}</h1><span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span>
+  view.projectId=w.projectId;
+  const weeks=alive(DB.weeks).filter(x=>String(x.projectId)===String(w.projectId))
+    .sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate)||(b.sort||0)-(a.sort||0));
+  return `<div class="row att-head"><button class="btn ghost small" onclick="go('attendance',{projectId:${w.projectId}})">← حاضری</button>
+    <h1 style="margin:0">${esc(w.title||'حاضری هفته')}</h1><span class="badge">${esc(w.fromDate||'')} تا ${esc(w.toDate||'')}</span>
     <span class="muted">${esc(p?p.name:'')}</span></div>
-    <div class="stat" style="margin:14px 0">
-      <div class="box"><div class="muted">کارکرد هفته</div><div class="num">${fmt(tWork)}</div><div class="muted">افغانی</div></div>
-      <div class="box"><div class="muted">بردگی هفته</div><div class="num">${fmt(tTaken)}</div><div class="muted">افغانی</div></div>
-      <div class="box"><div class="muted">باقی</div><div class="num">${fmt(tRem)}</div><div class="muted">افغانی</div></div>
+    ${sheetTabs(w.projectId,'attendance')}
+    ${attToolbar(p,w)}
+    ${weekChips(p,weeks,w.id)}
+    <div class="card excel-card">${attendanceTable(w)}</div>`;
+}
+function viewWorker(){
+  const r=byId('rows',view.rowId);
+  if(!r)return viewAttendance();
+  const w=byId('weeks',r.weekId);
+  if(w)view.projectId=w.projectId;
+  const c=rowCalc(r);
+  const settled=c.remaining<=0;
+  const from=parseJalali(w?w.fromDate:'');
+  const big=WEEKDAYS.map((d,di)=>{
+    const v=c.days[di],n=Number(v);
+    let sym='—',cls='',lab='خالی';
+    if(v!=null&&v!==''&&isFinite(n)){ if(n>=1){sym='✔';cls='color:var(--green)';lab='حاضر';} else if(n>0){sym='½';cls='color:#ffb43c';lab='نیم‌روز';} else {sym='✕';cls='color:var(--red)';lab='غایب';} }
+    const dateLab=from?esc(jalaliLabel(jalaliStr(addJalaliDays(from,di)))):'';
+    return `<button type="button" class="bigday" onclick="openDayChooser(${r.id},${di})" aria-label="${d} — ${esc(r.name)}">${d}<b style="${cls}">${sym}</b><small>${dateLab}<br>${lab}</small></button>`;
+  }).join('');
+  return `<div class="row"><button class="btn ghost small" onclick="go('week',{projectId:${view.projectId},weekId:${r.weekId}})">← حاضری هفته</button>
+    <h1 style="margin:0">${esc(r.name)}</h1>${r.fatherName?`<span class="muted">ولد ${esc(r.fatherName)}</span>`:''}
+    <span class="badge ${settled?'green':'red'}">${settled?'تصفیه شد':'باقی'}</span></div>
+    ${sheetTabs(view.projectId,'attendance')}
+    <p class="muted" style="margin:8px 0 0">${w?esc(w.title||'هفتهٔ حاضری')+' — '+esc(w.fromDate||'')+' تا '+esc(w.toDate||''):''}</p>
+    <div class="compact-stat cols3">
+      <div class="box"><div class="muted">تعداد روز</div><div class="num">${fmt(c.dc)}</div></div>
+      <div class="box"><div class="muted">مبلغ فی روز</div><div class="num">${fmt(r.dailyRate||0)}</div><div class="muted">افغانی</div></div>
+      <div class="box"><div class="muted">حساب این هفته</div><div class="num">${fmt(c.work)}</div><div class="muted">افغانی</div></div>
     </div>
-    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="editRow(null)">+ کارگر</button>
-    <button class="btn ghost" onclick="editWeek(${w.id})">ویرایش هفته</button></div>
-    <div class="card">${rs.length?`<div class="tablewrap"><table style="min-width:1100px"><thead><tr>
-      <th>#</th><th>نام و نام پدر</th>${WEEKDAYS.map(d=>`<th>${d}</th>`).join('')}
-      <th class="num">روزمزد</th><th class="num">روزها</th><th class="num">کارکرد هفته</th><th class="num">باقی قبلی</th>
-      <th class="num">جمع</th><th class="num">بردگی</th><th class="num">باقی</th><th>وضعیت</th><th></th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`:'<p class="muted">کارگری در این هفته نیست.</p>'}</div>`;
+    <div class="bigdays">${big}</div>
+    <div class="card excel-card"><h2>حساب هفته</h2>
+    <table class="calc-table"><tbody>
+      <tr><td>حساب این هفته${Number(r.overtime)?' (با اضافه‌کاری)':''}</td><td>${fmt(c.work)}</td></tr>
+      ${Number(r.overtime)?`<tr><td>اضافه‌کاری</td><td>${fmt(r.overtime)}</td></tr>`:''}
+      <tr><td>پول باقی هفته‌های گذشته</td><td>${fmt(r.prevRemaining||0)}</td></tr>
+      <tr><td>جمع قابل تادیه</td><td>${fmt(c.total)}</td></tr>
+      <tr><td>بردگی این هفته</td><td style="color:var(--red)">-${fmt(r.taken||0)}</td></tr>
+      <tr><td><b>مبلغ قابل تادیه</b></td><td style="color:${settled?'var(--green)':'var(--text)'}">${fmt(c.remaining)}</td></tr>
+      <tr><td>ملاحضات</td><td style="direction:rtl">${settled?'تصفیه شد':'باقی'}${r.note?' — '+esc(r.note):''}</td></tr>
+    </tbody></table></div>
+    <div class="card excel-card"><h2>با لمس هر روز انتخاب کن</h2>
+    <div class="row"><span class="badge green">✔ حاضر = 1</span><span class="badge" style="color:#ffb43c;border-color:#ffb43c">½ نیم‌روز = 0.5</span><span class="badge red">✕ غایب = x</span></div>
+    <p class="muted">تغییر روز همان لحظه ذخیره می‌شود و تعداد روز، حساب هفته و مبلغ قابل تادیه خودکار تازه می‌شود.</p></div>
+    <div class="action-scroll">
+      <button class="btn" onclick="editRow(${r.id})">✎ ویرایش کارگر / بردگی / اضافه‌کاری</button>
+      <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
+      <button class="btn ghost" onclick="deleteRow(${r.id})">حذف کارگر</button>
+    </div>`;
 }
 function editRow(id){
   const r=id?byId('rows',id):{name:'',fatherName:'',dailyRate:0,prevRemaining:0,taken:0,overtime:0,note:''};
@@ -1121,7 +1244,155 @@ function editRow(id){
 async function deleteRow(id){
   const r=byId('rows',id);
   if(!await confirmModal('حذف کارگر',`<p>«${esc(r.name)}» از این هفته به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
-  r.deletedAt=Date.now();persist('rows',r);render();
+  r.deletedAt=Date.now();persist('rows',r);if(view.name==='worker')go('week',{projectId:view.projectId,weekId:r.weekId});else render();
+}
+
+/* ================= Sections (بخش‌ها) ================= */
+function projectSections(pid){
+  const accs=alive(DB.accounts).filter(a=>String(a.projectId)===String(pid));
+  const map=new Map();
+  for(const a of accs){
+    const name=(a.role||'').trim()||'بدون بخش';
+    const key=normKey(name);
+    if(!map.has(key))map.set(key,{name:name,accounts:[],claimAfn:0,claimUsd:0,takenAfn:0,takenUsd:0,workers:0,attendance:null});
+    const s=map.get(key),t=accountTotals(a.id);
+    s.accounts.push(a);
+    s.claimAfn+=Number(a.claimAfn)||0;s.claimUsd+=Number(a.claimUsd)||0;
+    s.takenAfn+=t.afn;s.takenUsd+=t.usd;
+  }
+  const weeks=alive(DB.weeks).filter(w=>String(w.projectId)===String(pid))
+    .sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate)||(b.sort||0)-(a.sort||0));
+  if(weeks.length){
+    const w=weeks[0],rs=weekRows(w.id);
+    let work=0,taken=0,rem=0;
+    rs.forEach(r=>{const c=rowCalc(r);work+=c.work;taken+=Number(r.taken)||0;rem+=c.remaining;});
+    const key=normKey('کارگران روزمزد');
+    if(!map.has(key))map.set(key,{name:'کارگران روزمزد',accounts:[],claimAfn:0,claimUsd:0,takenAfn:0,takenUsd:0,workers:0,attendance:null});
+    const s=map.get(key);
+    s.workers=rs.length;
+    s.attendance={week:w,work:work,taken:taken,remaining:rem,count:rs.length};
+    s.claimAfn+=work;s.takenAfn+=taken;
+  }
+  const list=[...map.values()];
+  list.forEach(s=>{s.remAfn=s.claimAfn-s.takenAfn;s.remUsd=s.claimUsd-s.takenUsd;});
+  list.sort((a,b)=>(b.remAfn-a.remAfn)||a.name.localeCompare(b.name,'fa'));
+  return list;
+}
+function sectionStatus(s){
+  if(s.remAfn>0||s.remUsd>0)return['طلب دارد','green'];
+  if(s.remAfn<0||s.remUsd<0)return['بیشتر برده','red'];
+  if(s.claimAfn>0||s.claimUsd>0)return['تصفیه‌شده',''];
+  return['بدون طلب',''];
+}
+function sectionAmounts(s){
+  const usd=(s.claimUsd||s.takenUsd||s.remUsd)
+    ?`<span>دالر جدا: طلب <b>$${fmt(s.claimUsd)}</b> · بردگی <b>$${fmt(s.takenUsd)}</b> · باقی <b>$${fmt(s.remUsd)}</b></span>`:'';
+  return `<span>طلب/کارکرد <b>${fmt(s.claimAfn)}</b></span><span>بردگی <b>${fmt(s.takenAfn)}</b></span><span>باقی <b>${fmt(s.remAfn)}</b></span>${usd}`;
+}
+function goSection(name){go('section',{projectId:view.projectId,section:name});}
+function addSectionAccount(sectionName){
+  presetRole=sectionName||'';
+  editAccount(null);
+}
+function viewSections(){
+  const p=byId('projects',view.projectId)||currentProject();
+  if(!p)return viewProjects();
+  view.projectId=p.id;
+  let secs=projectSections(p.id);
+  const totalClaim=secs.reduce((s,x)=>s+x.claimAfn,0);
+  const totalRem=secs.reduce((s,x)=>s+x.remAfn,0);
+  if(secQuery){const q=normFa(secQuery);secs=secs.filter(s=>normFa(s.name+' '+s.accounts.map(a=>a.name).join(' ')).includes(q));}
+  const rows=secs.map(s=>{
+    const st=sectionStatus(s);
+    const pct=s.claimAfn>0?Math.max(0,Math.min(100,Math.round(s.takenAfn/s.claimAfn*100))):0;
+    const meta=[s.accounts.length?s.accounts.length+' حساب':'',s.workers?s.workers+' کارگر':''].filter(Boolean).join(' · ')||'حسابی ندارد';
+    return `<div class="sec-row" onclick='goSection(${JSON.stringify(s.name)})' role="button">
+      <div class="sec-head"><div><div class="sec-name">${esc(s.name)}</div><div class="sec-meta">${esc(meta)}</div></div>
+      <span class="badge ${st[1]}">${st[0]}</span></div>
+      <div class="sec-amounts">${sectionAmounts(s)}</div>
+      <div class="sec-bar"><div class="sec-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">بخش‌های پروژه</h1></div>
+    ${sheetTabs(p.id,'sections')}
+    <div class="action-scroll">
+      <input id="secSearch" placeholder="جستجوی بخش یا حساب…" value="${esc(secQuery)}" oninput="secQuery=this.value;render();const i=document.getElementById('secSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      <button class="btn" onclick="addSectionAccount('')">+ بخش تازه</button>
+      <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
+      <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
+    </div>
+    ${secs.length?`<div class="sec-list">${rows}</div>`
+      :'<div class="card"><p class="muted">هنوز بخشی در این پروژه نیست. بخش از «بخش کاری» حساب‌ها ساخته می‌شود؛ با دکمهٔ «+ بخش تازه» اولین حساب را با نام بخشش بساز.</p></div>'}
+    <div class="sticky-total"><span>جمع طلب بخش‌ها: <b>${fmt(totalClaim)} افغانی</b></span><span>باقی: <b>${fmt(totalRem)} افغانی</b></span></div>`;
+}
+function viewSection(){
+  const p=byId('projects',view.projectId)||currentProject();
+  if(!p)return viewProjects();
+  view.projectId=p.id;
+  const secs=projectSections(p.id);
+  const s=secs.find(x=>normKey(x.name)===normKey(view.section||''))||secs[0];
+  if(!s)return viewSections();
+  view.section=s.name;
+  const st=sectionStatus(s);
+  const exp=expenseTotals(projectExpenses(p.id));
+  const expCount=projectExpenses(p.id).length;
+  const accRows=s.accounts.map(a=>{
+    const t=accountTotals(a.id);
+    const remA=(Number(a.claimAfn)||0)-t.afn,remU=(Number(a.claimUsd)||0)-t.usd;
+    const pct=(Number(a.claimAfn)||0)>0?Math.max(0,Math.min(100,Math.round(t.afn/(Number(a.claimAfn)||1)*100))):0;
+    const ast=remA>0||remU>0?['طلب دارد','green']:(remA<0||remU<0?['بیشتر برده','red']:['تصفیه‌شده','']);
+    return `<div class="sec-row" onclick="go('account',{projectId:${p.id},accountId:${a.id}})" role="button">
+      <div class="sec-head"><div><div class="sec-name">${esc(a.name)}</div>
+      <div class="sec-meta">دفتر بردگی${a.fatherName?' · ولد '+esc(a.fatherName):''}</div></div>
+      <span class="badge ${ast[1]}">${ast[0]}</span></div>
+      <div class="sec-amounts"><span>طلب <b>${fmt(a.claimAfn||0)}</b></span><span>بردگی <b>${fmt(t.afn)}</b></span><span>باقی <b>${fmt(remA)}</b></span>
+      ${(a.claimUsd||t.usd||remU)?`<span>دالر جدا: باقی <b>$${fmt(remU)}</b></span>`:''}</div>
+      <div class="sec-bar"><div class="sec-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+  let att=s.attendance;
+  if(!att){
+    const ws=alive(DB.weeks).filter(x=>String(x.projectId)===String(p.id))
+      .sort((a,b)=>jalaliKey(b.fromDate)-jalaliKey(a.fromDate)||(b.sort||0)-(a.sort||0));
+    if(ws.length){const rs=weekRows(ws[0].id);let work=0,taken=0,rem=0;
+      rs.forEach(r=>{const c=rowCalc(r);work+=c.work;taken+=Number(r.taken)||0;rem+=c.remaining;});
+      att={week:ws[0],work:work,taken:taken,remaining:rem,count:rs.length};}
+  }
+  return `<div class="row"><button class="btn ghost small" onclick="go('sections',{projectId:${p.id}})">← بخش‌ها</button>
+    <h1 style="margin:0">بخش ${esc(s.name)}</h1><span class="badge ${st[1]}">${st[0]}</span></div>
+    ${sheetTabs(p.id,'sections')}
+    <p class="muted" style="margin:8px 0 0">${esc(p.name)} · ${s.accounts.length} حساب${s.workers?' و '+s.workers+' کارگر':''}</p>
+    <div class="compact-stat cols3">
+      <div class="box"><div class="muted">طلب / کارکرد</div><div class="num">${fmt(s.claimAfn)}</div><div class="muted">افغانی${s.claimUsd?' + $'+fmt(s.claimUsd)+' دالر جدا':''}</div></div>
+      <div class="box"><div class="muted">جمع بردگی</div><div class="num">${fmt(s.takenAfn)}</div><div class="muted">افغانی${s.takenUsd?' + $'+fmt(s.takenUsd)+' دالر جدا':''}</div></div>
+      <div class="box"><div class="muted">باقی طلب</div><div class="num">${fmt(s.remAfn)}</div><div class="muted">افغانی${s.remUsd||s.claimUsd?' + $'+fmt(s.remUsd)+' دالر جدا':''}</div></div>
+    </div>
+    <div class="action-scroll">
+      <button class="btn" onclick='addSectionAccount(${JSON.stringify(s.name)})'>+ حساب در این بخش</button>
+      <button class="btn ghost" onclick="go('attendance',{projectId:${p.id}})">حاضری بخش</button>
+      <button class="btn ghost" onclick="go('expenses',{projectId:${p.id}})">مصارف پروژه</button>
+      <button class="btn ghost" onclick="go('print')">گزارش / چاپ</button>
+    </div>
+    ${s.accounts.length?`<div class="sec-list">${accRows}</div>`:'<div class="card"><p class="muted">حسابی در این بخش نیست.</p></div>'}
+    <div class="sec-list">
+      <div class="sec-row" onclick="go('attendance',{projectId:${p.id}})" role="button">
+        <div class="sec-head"><div><div class="sec-name">حاضری کارگران</div>
+        <div class="sec-meta">${att?esc(att.week.title||'هفتهٔ حاضری')+' — '+esc(att.week.fromDate||'')+' تا '+esc(att.week.toDate||'')+' · '+att.count+' کارگر':'هنوز هفتهٔ حاضری نیست'}</div></div>
+        <span class="badge">${att?'این هفته':'حاضری'}</span></div>
+        ${att?`<div class="sec-amounts"><span>کارکرد <b>${fmt(att.work)}</b></span><span>بردگی <b>${fmt(att.taken)}</b></span><span>باقی <b>${fmt(att.remaining)}</b></span></div>`:''}
+      </div>
+      <div class="sec-row" onclick="go('expenses',{projectId:${p.id}})" role="button">
+        <div class="sec-head"><div><div class="sec-name">مصارف پروژه</div>
+        <div class="sec-meta">${expCount} ردیف · جدا از بردگی حساب‌ها</div></div>
+        <span class="badge green">جدا از بردگی</span></div>
+        <div class="sec-amounts"><span>افغانی <b>${fmt(exp.afn)}</b></span><span>دالر <b>$${fmt(exp.usd)}</b></span></div>
+      </div>
+      <div class="sec-row" onclick="go('print')" role="button">
+        <div class="sec-head"><div><div class="sec-name">تصفیه و گزارش بخش</div>
+        <div class="sec-meta">چاپ حساب، حاضری و مصارف · تصفیه داخل دفتر هر حساب</div></div>
+        <span class="badge">PDF / اکسل</span></div>
+        <div class="sec-amounts"><span>باقی طلب بخش <b>${fmt(s.remAfn)} افغانی</b></span>${s.remUsd||s.claimUsd?`<span>دالر جدا <b>$${fmt(s.remUsd)}</b></span>`:''}</div>
+      </div>
+    </div>
+    <div class="sticky-total"><span>باقی طلب بخش: <b>${fmt(s.remAfn)} افغانی</b></span>${s.remUsd||s.claimUsd?`<span>دالر جدا: <b>$${fmt(s.remUsd)}</b></span>`:''}</div>`;
 }
 
 /* ================= Import ================= */
@@ -1522,11 +1793,16 @@ function printAccount(){
 }
 function printWeek(){
   const w=byId('weeks',+$('#prWeek').value);if(!w){toast('هفته‌ای نیست');return;}
+  let tDays=0,tWork=0,tTaken=0,tPrev=0,tPay=0;
   const rows=weekRows(w.id).map((r,i)=>{const c=rowCalc(r);
-    return[i+1,r.name+(r.fatherName?' ولد '+r.fatherName:''),fmt(c.dc),fmt(r.dailyRate||0),fmt(c.work),
-      fmt(r.prevRemaining||0),fmt(c.total),fmt(r.taken||0),fmt(c.remaining)];});
+    tDays+=c.dc;tWork+=c.work;tTaken+=Number(r.taken)||0;tPrev+=Number(r.prevRemaining)||0;tPay+=c.remaining;
+    const marks=WEEKDAYS.map((d,di)=>{const v=c.days[di],n=Number(v);
+      return v==null||v===''||!isFinite(n)?'—':(n>=1?'1':(n>0?'0.5':'x'));});
+    return[i+1,r.name,r.fatherName||'',...marks,fmt(c.dc),fmt(r.dailyRate||0),fmt(c.work),
+      fmt(r.taken||0),fmt(r.prevRemaining||0),fmt(c.remaining),c.remaining<=0?'تصفیه شد':'باقی'];});
+  rows.push(['','جمله','','','','','','','','',fmt(tDays),'',fmt(tWork),fmt(tTaken),fmt(tPrev),fmt(tPay),'']);
   doPrint(printTable('حاضری '+(w.fromDate||'')+' تا '+(w.toDate||''),
-    ['#','نام','روزها','روزمزد','کارکرد','باقی قبلی','جمع','بردگی','باقی'],rows,''));
+    ['شماره','نام','نام پدر',...WEEKDAYS,'تعداد روز','مبلغ فی روز','حساب این هفته','بردگی این هفته','باقی هفته‌های گذشته','مبلغ قابل تادیه','ملاحضات'],rows,''));
 }
 function printExpenses(){
   const p=currentProject();if(!p)return;
@@ -1931,6 +2207,9 @@ function render(){
     case 'latest':content=viewLatest();break;
     case 'attendance':content=viewAttendance();break;
     case 'week':content=viewWeek();break;
+    case 'worker':content=viewWorker();break;
+    case 'sections':content=viewSections();break;
+    case 'section':content=viewSection();break;
     case 'import':content=viewImport();break;
     case 'print':content=viewPrint();break;
     case 'trash':content=viewTrash();break;
