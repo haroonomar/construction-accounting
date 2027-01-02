@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-attendance-worker-actions-v8">
+<meta name="app-version" content="2027-01-02-attendance-worker-actions-v9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -239,7 +239,8 @@ tr.att-total td{background:var(--head);font-weight:900;color:var(--gold);border-
 .att-head{flex-wrap:nowrap!important}
 .att-head h1{font-size:19px;white-space:nowrap}
 .att-head .badge{white-space:nowrap;font-size:11px;padding:2px 8px}
-.att-sticky{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;font-size:11.5px;padding:6px 9px;scrollbar-width:none}
+.att-sticky{flex-wrap:wrap;white-space:normal;font-size:11.5px;padding:6px 9px;row-gap:2px}
+table.att-table td.num.big{font-size:8.6px;letter-spacing:-.7px}
 .att-sticky::-webkit-scrollbar{display:none}
 .att-toolbar .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
 .att-toolbar input{min-height:36px;padding:6px 10px}
@@ -1045,23 +1046,23 @@ function attendanceTable(w){
       <td class="att-name" onclick="go('worker',{projectId:${w.projectId},weekId:${w.id},rowId:${r.id}})" title="جزئیات کارگر"><span class="att-nm">${esc(r.name)}${r.fatherName?` <small>${esc(r.fatherName)}</small>`:''}</span></td>
       ${WEEKDAYS.map((d,di)=>`<td style="padding:2px 1px">${attDayBtn(r,di,c.days[di])}</td>`).join('')}
       <td class="num">${fmt(c.dc)}</td><td class="num">${fmt(r.dailyRate||0)}</td>
-      <td class="num">${fmt(c.work)}</td><td class="num">${fmt(r.taken||0)}</td>
-      <td class="num">${fmt(r.prevRemaining||0)}</td>
-      <td class="num" style="font-weight:900;color:${settled?'var(--green)':'var(--text)'}">${fmt(c.remaining)}</td>
+      <td class="num${fmt(c.work).length>6?' big':''}">${fmt(c.work)}</td><td class="num${fmt(r.taken||0).length>6?' big':''}">${fmt(r.taken||0)}</td>
+      <td class="num${fmt(r.prevRemaining||0).length>6?' big':''}">${fmt(r.prevRemaining||0)}</td>
+      <td class="num${fmt(c.remaining).length>6?' big':''}" style="font-weight:900;color:${settled?'var(--green)':'var(--text)'}">${fmt(c.remaining)}</td>
       <td class="att-note" style="color:${settled?'var(--green)':'var(--red)'}">${settled?'تصفیه شد':'باقی'}
       <span class="att-row-actions"><button type="button" title="ویرایش کارگر" aria-label="ویرایش ${esc(r.name)}" onclick="editRow(${r.id})">✎</button><button type="button" class="del" title="حذف کارگر" aria-label="حذف ${esc(r.name)}" onclick="deleteRow(${r.id})">🗑</button></span></td></tr>`;
   }).join('');
   if(!all.length)return '<p class="muted">کارگری در این هفته نیست. با دکمهٔ «+ کارگر» اضافه کن.</p>';
   return `<div class="tablewrap att-wrap"><table class="att-table">
-    <colgroup><col style="width:7.8%"><col style="width:13.4%">${'<col style="width:3.3%">'.repeat(7)}<col style="width:5.8%"><col style="width:5.4%"><col style="width:8.6%"><col style="width:8.4%"><col style="width:8.2%"><col style="width:8.6%"><col style="width:10.7%"></colgroup>
+    <colgroup><col style="width:6%"><col style="width:11%">${'<col style="width:2.9%">'.repeat(7)}<col style="width:4.5%"><col style="width:4.8%"><col style="width:10.8%"><col style="width:10.2%"><col style="width:11%"><col style="width:11.9%"><col style="width:9.5%"></colgroup>
     <thead><tr><th title="شماره">شماره</th><th>نام /<br>نام پدر</th>
     <th class="att-day-h" title="شنبه">ش</th><th class="att-day-h" title="یکشنبه">ی</th><th class="att-day-h" title="دوشنبه">د</th><th class="att-day-h" title="سه‌شنبه">س</th><th class="att-day-h" title="چهارشنبه">چ</th><th class="att-day-h" title="پنجشنبه">پ</th><th class="att-day-h" title="جمعه">ج</th>
     <th>تعداد<br>روز</th><th>فی<br>روز</th><th>حساب<br>هفته</th><th>بردگی</th>
     <th>باقی<br>گذشته</th><th>قابل<br>تادیه</th><th>ملاحضات</th></tr></thead>
     <tbody>${rows||'<tr><td colspan="16" class="muted">کارگری با این جستجو پیدا نشد.</td></tr>'}
     <tr class="att-total"><td colspan="9">جمله</td><td class="num">${fmt(tDays)}</td><td></td>
-    <td class="num">${fmt(tWork)}</td><td class="num">${fmt(tTaken)}</td><td class="num">${fmt(tPrev)}</td>
-    <td class="num">${fmt(tPay)}</td><td></td></tr></tbody></table></div>
+    <td class="num${fmt(tWork).length>6?' big':''}">${fmt(tWork)}</td><td class="num${fmt(tTaken).length>6?' big':''}">${fmt(tTaken)}</td><td class="num${fmt(tPrev).length>6?' big':''}">${fmt(tPrev)}</td>
+    <td class="num${fmt(tPay).length>6?' big':''}">${fmt(tPay)}</td><td></td></tr></tbody></table></div>
     <div class="sticky-total att-sticky"><span>حساب هفته: <b>${fmt(tWork)} افغانی</b></span><span>بردگی: <b>${fmt(tTaken)}</b></span><span>قابل تادیه: <b>${fmt(tPay)}</b></span></div>`;
 }
 function weekChips(p,weeks,activeId){
