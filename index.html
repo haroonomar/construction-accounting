@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-attendance-worker-actions-v9">
+<meta name="app-version" content="2027-01-02-expenses-linked-bardagi-v10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,8 +128,13 @@ table.excel-table col.c-no{width:38px} table.excel-table col.c-date{width:76px}
 table.excel-table col.c-amount{width:104px} table.excel-table col.c-name{width:31%}
 .cell-main{font-weight:800;display:block}
 .cell-sub{display:block;color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:1px;font-weight:400}
-.amount-lines{direction:ltr;text-align:left;font-weight:900;white-space:nowrap}
-.amount-lines .cell-sub{direction:rtl;text-align:left;white-space:nowrap;font-size:10.5px}
+.amount-lines{direction:ltr;text-align:center;font-weight:900;white-space:nowrap}
+.amount-lines .cell-sub{direction:rtl;text-align:center;white-space:nowrap;font-size:10.5px}
+table.excel-table th:last-child{text-align:center}
+/* Expenses: month/day heads stay on top while scrolling; tap head again to collapse */
+.month-head{position:sticky;top:var(--topbar-h,64px);z-index:30;background:var(--bg2);padding:7px 6px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+table.excel-table.exp-table thead th{position:sticky;top:calc(var(--topbar-h,64px) + 42px);z-index:25;background:var(--head)}
+table.excel-table.exp-table tr.day-total td{position:sticky;top:calc(var(--topbar-h,64px) + 42px + 36px);z-index:24;background:color-mix(in srgb,var(--gold) 24%,var(--bg2))}
 .cur{display:inline-block;border-radius:99px;padding:0 7px;font-size:10.5px;font-weight:900;vertical-align:1px}
 .cur.afn{background:rgba(94,168,255,.18);color:var(--blue);border:1px solid rgba(94,168,255,.45)}
 .cur.usd{background:rgba(62,207,142,.16);color:var(--green);border:1px solid rgba(62,207,142,.45)}
@@ -191,7 +196,7 @@ tr.month-band td{background:var(--head);color:var(--gold);font-weight:900}
   .sheet-tabs{padding:2px 0 0;margin-top:3px;overflow-x:visible;gap:4px}
   .sheet-tab{flex:.92 1 0;min-width:0;padding:5px 1px;min-height:32px;font-size:11px;letter-spacing:-.3px;white-space:nowrap;text-align:center;overflow:hidden}
   .sheet-tab:last-child{flex:1.42 1 0}
-  html,body{overflow-x:hidden}
+  html,body{overflow-x:clip}
   .sticky-total{bottom:70px}
 }
 
@@ -390,8 +395,8 @@ let DB={projects:[],accounts:[],ledger:[],expenses:[],weeks:[],rows:[]};
 let user=null, loaded=false, accessWarn=false;
 let view={name:'projects',projectId:null,accountId:null,weekId:null,rowId:null,section:null};
 let sortMode=JSON.parse(localStorage.getItem('ca_sorts')||'{}');
-let expandedMonths=new Set(), expandedDays=new Set(), openCards=new Set(), daysInit=false, showSettled=false, latestRange='today', expQuery='', accQuery='';
-let chatLog=[], importParts=null, importDupSkip=true, attQuery='', secQuery='', presetRole='';
+let expandedMonths=new Set(), expandedDays=new Set(), openCards=new Set(), daysInit=false, monthsInit=false, showSettled=false, latestRange='today', expQuery='', accQuery='';
+let chatLog=[], importParts=null, pendingLedgerVals=null, importDupSkip=true, attQuery='', secQuery='', presetRole='';
 const $=s=>document.querySelector(s);
 const alive=a=>a.filter(x=>!x.deletedAt);
 const byId=(c,id)=>DB[c].find(x=>String(x.id)===String(id));
@@ -588,8 +593,8 @@ function accountTotals(accId){
 function projectExpenses(pid){return alive(DB.expenses).filter(e=>String(e.projectId)===String(pid)&&e.kind!=='settlement');}
 function expenseTotals(list){return{afn:list.reduce((s,e)=>s+(Number(e.afn)||0),0),usd:list.reduce((s,e)=>s+(Number(e.usd)||0),0)};}
 function expenseSummaryCards(total){
-  return `<div class="box afn-total"><div class="muted box-title">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">افغانی (حساب‌ها شامل نیست)</div></div>
-      <div class="box usd-total"><div class="muted box-title">💵 مجموع مصارف دالر</div><div class="num">$${fmt(total.usd)}</div><div class="muted">دالر (حساب‌ها شامل نیست)</div></div>`;
+  return `<div class="box afn-total"><div class="muted box-title">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">افغانی (شامل بردگی ثبت‌شدهٔ حساب‌ها)</div></div>
+      <div class="box usd-total"><div class="muted box-title">💵 مجموع مصارف دالر</div><div class="num">$${fmt(total.usd)}</div><div class="muted">دالر (شامل بردگی ثبت‌شدهٔ حساب‌ها)</div></div>`;
 }
 function currentProject(){
   if(view.projectId&&byId('projects',view.projectId))return byId('projects',view.projectId);
@@ -811,6 +816,122 @@ function viewAccount(){
     <div class="sticky-total"><span>جمع بردگی: <b>${fmt(t.afn)} افغانی${t.usd?' + $'+fmt(t.usd):''}</b></span><span>باقی: <b>${fmt(remA)}${remU||a.claimUsd?' + $'+fmt(remU):''}</b></span></div>
     </div>`;
 }
+
+/* ===== بردگی <-> مصارف عمومی پیوند (2027-01-02) =====
+   هر بردگی تازه/ویرایش‌شده یک ردیف پیوندخورده در مصارف عمومی همان پروژه دارد
+   تا هر پول فقط یک بار در جمع مصارف بیاید. linkMode:
+   'auto'   = ردیف مصارف را برنامه ساخته و آینهٔ بردگی است.
+   'shared' = ردیف مصارف از قبل دستی ثبت شده بود و کاربر گفت همان پول است. */
+function linkedExpenseFor(ledgerId){return alive(DB.expenses).find(e=>String(e.linkedLedgerId)===String(ledgerId)||(e.linkedLedgerIds||[]).some(x=>String(x)===String(ledgerId)))||null;}
+function detachLedgerLink(e,ledgerId){
+  if(String(e.linkedLedgerId)===String(ledgerId)){
+    const rest=(e.linkedLedgerIds||[]).filter(x=>String(x)!==String(ledgerId));
+    e.linkedLedgerId=rest.length?rest[0]:null;e.linkedLedgerIds=rest.slice(1);
+    if(!e.linkedLedgerId){e.linkedAccountId=null;e.linkMode=null;}
+  }else{
+    e.linkedLedgerIds=(e.linkedLedgerIds||[]).filter(x=>String(x)!==String(ledgerId));
+  }
+}
+function linkedLedgerFor(expense){return expense&&expense.linkedLedgerId?byId('ledger',expense.linkedLedgerId):null;}
+function ledgerExpenseDetails(acc,details){return 'بردگی '+(acc?acc.name:'')+(details?' — '+details:'');}
+function sameMoneyDate(a,b){return jalaliKey(a.date)===jalaliKey(b.date)&&(Number(a.afn)||0)===(Number(b.afn)||0)&&(Number(a.usd)||0)===(Number(b.usd)||0);}
+function dupExpenseCandidates(pid,vals,excludeId){
+  return alive(DB.expenses).filter(e=>String(e.projectId)===String(pid)&&e.kind!=='settlement'
+    &&String(e.id)!==String(excludeId)&&sameMoneyDate(e,vals));
+}
+function makeLinkedExpense(acc,ledger,vals){
+  const maxSort=Math.max(0,...DB.expenses.filter(x=>String(x.projectId)===String(acc.projectId)).map(x=>x.sort||0));
+  const ne={id:newId(),projectId:acc.projectId,kind:'entry',date:vals.date,
+    details:vals.expDetails||ledgerExpenseDetails(acc,vals.details),
+    invoiceNote:vals.receiver?('گیرنده: '+vals.receiver):'',
+    afn:Number(vals.afn)||0,usd:Number(vals.usd)||0,sort:maxSort+1,deletedAt:null,createdAt:Date.now(),
+    linkedLedgerId:ledger.id,linkedAccountId:acc.id,linkMode:'auto'};
+  DB.expenses.push(ne);persist('expenses',ne);return ne;
+}
+function mirrorLinkedExpense(acc,ledger,vals){
+  const e=linkedExpenseFor(ledger.id);if(!e)return null;
+  e.date=vals.date;e.afn=Number(vals.afn)||0;e.usd=Number(vals.usd)||0;
+  e.details=vals.expDetails||ledgerExpenseDetails(acc,vals.details);
+  e.invoiceNote=vals.receiver?('گیرنده: '+vals.receiver):(e.invoiceNote||'');
+  e.linkedAccountId=acc.id;persist('expenses',e);return e;
+}
+/* پیام تشخیص تکراری: کاربر انتخاب می‌کند همان است / جدا است / ویرایش و اعمال / لغو.
+   خروجی: {choice:'same'|'separate', vals} یا null برای لغو (هیچ‌چیز ذخیره نمی‌شود). */
+function dupExpensePrompt(acc,vals,candidates){
+  return new Promise(res=>{
+    const exist=candidates[0];
+    const d=openModal(`<h2>⚠️ شاید این پول قبلاً در مصارف عمومی ثبت شده باشد</h2>
+      <div style="line-height:1.9">
+      <p>در مصارف عمومی همین پروژه ردیفی با <b>همان تاریخ و همان مبلغ</b> هست:</p>
+      <div class="form-preview">${esc(exist.date||'')} — ${esc(exist.details||'بدون تفصیلات')}${exist.invoiceNote?'<br><span class="muted">توضیحات فاکتور: '+esc(exist.invoiceNote)+'</span>':''}<br><b>${money(exist.afn,exist.usd)}</b>${candidates.length>1?'<br><span class="muted">و '+(candidates.length-1)+' ردیف مشابه دیگر</span>':''}</div>
+      <p>اگر همان پول است، دوباره ثبت نمی‌شود و فقط یک بار در جمع مصارف می‌آید. اگر پول جدا است، ردیف تازه ثبت می‌شود. می‌توانی تاریخ/مبلغ/تفصیلات را همین‌جا ویرایش کنی و بعد اعمال کنی.</p></div>
+      <div class="field"><label>تاریخ (هجری شمسی)</label><input id="dupDate" value="${esc(vals.date||'')}"></div>
+      <div class="field"><label>تفصیلات در مصارف عمومی</label><input id="dupDetails" value="${esc(vals.expDetails||ledgerExpenseDetails(acc,vals.details))}"></div>
+      <div class="frow"><div class="field"><label>مبلغ افغانی</label><input id="dupAfn" type="number" inputmode="decimal" step="any" value="${Number(vals.afn)||0}"></div>
+      <div class="field"><label>مبلغ دالر</label><input id="dupUsd" type="number" inputmode="decimal" step="any" value="${Number(vals.usd)||0}"></div></div>
+      <p class="muted" id="dupWarn" style="color:var(--red)"></p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="dupSame">همان است، دوباره ثبت نکن</button>
+        <button class="btn ghost" id="dupSeparate">جدا است، ثبت کن</button>
+        <button class="btn ghost" id="dupCancel">لغو</button>
+      </div>`);
+    const collect=()=>({date:toLatin(d.querySelector('#dupDate').value.trim()),
+      expDetails:d.querySelector('#dupDetails').value.trim(),
+      afn:parseAmount(d.querySelector('#dupAfn').value),
+      usd:parseAmount(d.querySelector('#dupUsd').value),
+      details:vals.details,receiver:vals.receiver});
+    d.querySelector('#dupSame').onclick=()=>{
+      const v=collect();
+      if(!sameMoneyDate(v,exist)){d.querySelector('#dupWarn').textContent='تاریخ یا مبلغ را عوض کرده‌ای و دیگر با ردیف موجود یکی نیست؛ یا به همان تاریخ و مبلغ برگرد، یا «جدا است، ثبت کن» را بزن.';return;}
+      closeModal();res({choice:'same',vals:v,exist:exist});
+    };
+    d.querySelector('#dupSeparate').onclick=()=>{closeModal();res({choice:'separate',vals:collect()});};
+    d.querySelector('#dupCancel').onclick=()=>{closeModal();res(null);};
+  });
+}
+/* ذخیرهٔ بردگی + ردیف مصارف عمومی پیوندخورده، با تشخیص تکراری.
+   existingLedger=null یعنی ردیف تازه. خروجی true اگر ذخیره شد. */
+async function saveLedgerLinked(acc,existingLedger,vals){
+  const linked=existingLedger?linkedExpenseFor(existingLedger.id):null;
+  const applyLedger=(v)=>{
+    if(existingLedger){Object.assign(existingLedger,{date:v.date,details:v.details,receiver:v.receiver,afn:Number(v.afn)||0,usd:Number(v.usd)||0});
+      persist('ledger',existingLedger);return existingLedger;}
+    const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(acc.id)).map(x=>x.sort||0));
+    const nr={id:newId(),accountId:acc.id,kind:'entry',date:v.date,details:v.details,receiver:v.receiver,
+      afn:Number(v.afn)||0,usd:Number(v.usd)||0,sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
+    DB.ledger.push(nr);persist('ledger',nr);return nr;
+  };
+  if(linked&&linked.linkMode==='auto'){
+    const led=applyLedger(vals);mirrorLinkedExpense(acc,led,vals);return true;
+  }
+  if(linked&&linked.linkMode==='shared'&&sameMoneyDate(vals,linked)){
+    applyLedger(vals);return true;
+  }
+  /* بدون پیوند، یا پیوند مشترک که از ردیف دستی جدا شده است */
+  const candidates=dupExpenseCandidates(acc.projectId,vals,linked?linked.id:null);
+  if(!candidates.length){
+    if(linked){detachLedgerLink(linked,existingLedger.id);persist('expenses',linked);}
+    const led=applyLedger(vals);makeLinkedExpense(acc,led,vals);return true;
+  }
+  const ans=await dupExpensePrompt(acc,vals,candidates);
+  if(!ans)return false;
+  const v=Object.assign({},vals,ans.vals);
+  if(linked&&String(linked.id)!==String(ans.exist&&ans.exist.id)){
+    detachLedgerLink(linked,existingLedger.id);persist('expenses',linked);
+  }
+  const led=applyLedger(v);
+  if(ans.choice==='same'){
+    if(ans.exist.linkedLedgerId&&String(ans.exist.linkedLedgerId)!==String(led.id)){
+      ans.exist.linkedLedgerIds=Array.from(new Set([...(ans.exist.linkedLedgerIds||[]),led.id]));
+    }else{
+      ans.exist.linkedLedgerId=led.id;ans.exist.linkedAccountId=acc.id;ans.exist.linkMode='shared';
+    }
+    persist('expenses',ans.exist);
+  }else{
+    makeLinkedExpense(acc,led,v);
+  }
+  return true;
+}
 function editLedger(id,kind){
   const a=byId('accounts',view.accountId);
   const r=id?byId('ledger',id):{date:jalaliStr(todayJalali()),details:'',receiver:'',afn:0,usd:0};
@@ -826,21 +947,27 @@ function editLedger(id,kind){
     {k:'details',label:isSettle?'جملهٔ تصفیه (به گفتهٔ خودت)':'تفصیلات',type:'textarea'},
     {k:'receiver',label:'گیرندهٔ پول'},
     {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}
-  ],Object.assign({seq:seq},r),out=>{
-    delete out.seq;
-    if(id){Object.assign(r,out);persist('ledger',r);}
-    else{
-      const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(view.accountId)).map(x=>x.sort||0));
-      const nr=Object.assign({id:newId(),accountId:view.accountId,kind:isSettle?'settlement':'entry',sort:maxSort+1,deletedAt:null,createdAt:Date.now()},out);
-      DB.ledger.push(nr);persist('ledger',nr);
+  ],Object.assign({seq:seq},r,pendingLedgerVals||{}),async out=>{
+    delete out.seq;pendingLedgerVals=null;
+    if(isSettle){
+      if(id){Object.assign(r,out);persist('ledger',r);}
+      else{
+        const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(view.accountId)).map(x=>x.sort||0));
+        const nr=Object.assign({id:newId(),accountId:view.accountId,kind:'settlement',sort:maxSort+1,deletedAt:null,createdAt:Date.now()},out);
+        DB.ledger.push(nr);persist('ledger',nr);
+      }
+      render();return;
     }
+    const ok=await saveLedgerLinked(a,id?r:null,out);
+    if(!ok){pendingLedgerVals=out;toast('ثبت لغو شد؛ چیزی ذخیره نشد');editLedger(id);return;}
+    toast('بردگی و مصارف عمومی ثبت شد ✅');
     render();
   },'تأیید و ذخیره',{
     preview:out=>{
       if(isSettle)return 'پیش‌نمایش: خط تصفیه در ادامهٔ همین جدول ثبت می‌شود؛ جمع بردگی و باقی طلب تغییر نمی‌کند.';
       const na=base.afn-oldA+(Number(out.afn)||0), nu=base.usd-oldU+(Number(out.usd)||0);
       const ra=(Number(a&&a.claimAfn)||0)-na, ru=(Number(a&&a.claimUsd)||0)-nu;
-      return `<b>پیش‌نمایش قبل از ذخیره</b><br>جمع بردگی: ${fmt(na)} افغانی${nu?' + $'+fmt(nu)+' دالر':''}<br>باقی طلب: ${fmt(ra)} افغانی${ru||(a&&a.claimUsd)?' + $'+fmt(ru)+' دالر':''}`;
+      return `<b>پیش‌نمایش قبل از ذخیره</b><br>جمع بردگی: ${fmt(na)} افغانی${nu?' + $'+fmt(nu)+' دالر':''}<br>باقی طلب: ${fmt(ra)} افغانی${ru||(a&&a.claimUsd)?' + $'+fmt(ru)+' دالر':''}<br><span class="muted">همین مبلغ در مصارف عمومی پروژه هم یک بار ثبت می‌شود؛ اگر با همان تاریخ و مبلغ از قبل آنجا باشد، اول پیام تشخیص می‌آید.</span>`;
     },
     onDelete:id?()=>deleteLedger(id):null
   });
@@ -848,8 +975,18 @@ function editLedger(id,kind){
 function addSettlement(){editLedger(null,'settlement');}
 async function deleteLedger(id){
   const r=byId('ledger',id);
-  if(!await confirmModal('حذف ردیف',`<p>ردیف «${esc(r.details||r.date||'')}» (${money(r.afn,r.usd)}) به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
-  r.deletedAt=Date.now();persist('ledger',r);render();
+  const linked=linkedExpenseFor(id);
+  const extra=linked?(linked.linkMode==='auto'
+    ?'<p>ردیف پیوندخوردهٔ آن در مصارف عمومی هم به سطل زباله می‌رود تا جمع مصارف درست بماند.</p>'
+    :'<p>ردیف مصارف عمومی که خودت دستی ثبت کرده بودی سر جایش می‌ماند و فقط پیوندش با این بردگی برداشته می‌شود.</p>'):'';
+  if(!await confirmModal('حذف ردیف',`<p>ردیف «${esc(r.details||r.date||'')}» (${money(r.afn,r.usd)}) به سطل زباله برود؟</p>${extra}`,'بله، حذف کن'))return;
+  r.deletedAt=Date.now();persist('ledger',r);
+  if(linked){
+    if(linked.linkMode==='auto'){linked.deletedAt=Date.now();}
+    else{detachLedgerLink(linked,id);}
+    persist('expenses',linked);
+  }
+  render();
 }
 async function deleteAccount(id){
   const a=byId('accounts',id),t=accountTotals(id);
@@ -870,6 +1007,7 @@ function mergeAccount(id){
       if(!await confirmModal('تأیید ادغام',`<p>${n} ردیف «${esc(a.name)}» به «${esc(target.name)}» منتقل و طلب‌هایشان جمع می‌شود. حساب «${esc(a.name)}» به سطل زباله می‌رود.</p>`,'بله، ادغام کن'))return;
       const moved=[];
       DB.ledger.forEach(r=>{if(String(r.accountId)===String(id)){r.accountId=target.id;moved.push(r);}});
+      DB.expenses.forEach(e=>{if(String(e.linkedAccountId)===String(id)){e.linkedAccountId=target.id;persist('expenses',e);}});
       target.claimAfn=(Number(target.claimAfn)||0)+(Number(a.claimAfn)||0);
       target.claimUsd=(Number(target.claimUsd)||0)+(Number(a.claimUsd)||0);
       a.deletedAt=Date.now();
@@ -900,7 +1038,7 @@ function viewExpenses(){
     const ka=a==='بدون تاریخ'?-1:jalaliKey(a+'/1'),kb=b==='بدون تاریخ'?-1:jalaliKey(b+'/1');
     return mode==='newest'?kb-ka:ka-kb;
   });
-  if(expandedMonths.size===0&&monthKeys.length)expandedMonths.add(monthKeys[0]);
+  if(!monthsInit&&monthKeys.length){expandedMonths.add(monthKeys[0]);monthsInit=true;}
   const html=monthKeys.map(mk=>{
     const days=groups[mk];
     const mList=Object.values(days).flat();const mTot=expenseTotals(mList);
@@ -914,14 +1052,14 @@ function viewExpenses(){
       const trs=dayKeys.map(dk=>{
         const dList=sortRows(days[dk],'expenses');const dTot=expenseTotals(dList);
         const dOpen=expandedDays.has(dk)||!!expQuery;
-        const head=`<tr class="day-total taprow" onclick="toggleDayGroup('${dk}')"><td colspan="3">${dOpen?'▾':'▸'} جمع روز ${esc(jalaliLabel(dk))} <span class="cell-sub">${dList.length} ردیف</span></td><td>${amountCell(dTot.afn,dTot.usd)}</td></tr>`;
+        const head=`<tr class="day-total taprow" onclick="toggleDayGroup('${dk}')"><td colspan="3">${dOpen?'▾':'▸'} جمع روز ${esc(jalaliLabel(dk))} <span class="cell-sub">${dList.length} ردیف${dOpen?' — برای جمع‌کردن دوباره همین‌جا بزن':''}</span></td><td>${amountCell(dTot.afn,dTot.usd)}</td></tr>`;
         if(!dOpen)return head;
-        return dList.map(e=>`<tr class="taprow" onclick="editExpense(${e.id})">
+        return head+dList.map(e=>`<tr class="taprow" onclick="editExpense(${e.id})">
           <td class="center">${nums[e.id]}</td><td style="white-space:nowrap">${esc(e.date||'')}</td>
-          <td><span class="cell-main">${esc(e.details||'')}</span>${e.invoiceNote?`<span class="cell-sub">توضیحات فاکتور: ${esc(e.invoiceNote)}</span>`:''}</td>
-          <td>${amountCell(e.afn,e.usd)}</td></tr>`).join('')+head;
+          <td><span class="cell-main">${esc(e.details||'')}</span>${e.invoiceNote?`<span class="cell-sub">توضیحات فاکتور: ${esc(e.invoiceNote)}</span>`:''}${e.linkedLedgerId?'<span class="cell-sub">🔗 پیوند به بردگی حساب</span>':''}</td>
+          <td>${amountCell(e.afn,e.usd)}</td></tr>`).join('');
       }).join('');
-      body=`<div class="tablewrap excel-wrap"><table class="excel-table"><colgroup><col class="c-no-sm"><col class="c-date-sm"><col><col class="c-amount-sm"></colgroup>
+      body=`<div class="tablewrap excel-wrap"><table class="excel-table exp-table"><colgroup><col class="c-no-sm"><col class="c-date-sm"><col><col class="c-amount-sm"></colgroup>
         <thead><tr><th class="center">شماره</th><th>تاریخ</th><th>تفصیلات</th><th>مبلغ</th></tr></thead><tbody>${trs}
         <tr class="month-band"><td colspan="3">جمع ماه ${esc(title)}</td><td>${amountCell(mTot.afn,mTot.usd)}</td></tr>
         </tbody></table></div>`;
@@ -933,8 +1071,8 @@ function viewExpenses(){
   return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">مصارف</h1><span class="badge">${fmt(all.length)} ردیف</span></div>
     ${sheetTabs(p.id,'expenses')}
     <div class="compact-stat cols2">
-      <div class="box afn-total"><div class="muted">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">بردگی شامل نیست</div></div>
-      <div class="box usd-total"><div class="muted">💵 مجموع مصارف دالر</div><div class="num">$${fmt(total.usd)}</div><div class="muted">بردگی شامل نیست</div></div>
+      <div class="box afn-total"><div class="muted">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">شامل بردگی ثبت‌شدهٔ حساب‌ها</div></div>
+      <div class="box usd-total"><div class="muted">💵 مجموع مصارف دالر</div><div class="num">$${fmt(total.usd)}</div><div class="muted">شامل بردگی ثبت‌شدهٔ حساب‌ها</div></div>
     </div>
     <div class="action-scroll">
       <button class="btn" onclick="editExpense(null)">+ مصرف جدید</button>
@@ -959,24 +1097,51 @@ function editExpense(id){
     {k:'seq',label:'شماره',type:'static'},jalaliField,
     {k:'details',label:'تفصیلات',type:'textarea'},{k:'invoiceNote',label:'توضیحات فاکتور'},
     {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}],
-    Object.assign({seq:seq},e),out=>{
+    Object.assign({seq:seq},e),async out=>{
     delete out.seq;
-    if(id){Object.assign(e,out);persist('expenses',e);}
+    if(id){
+      const led=linkedLedgerFor(e);
+      Object.assign(e,out);persist('expenses',e);
+      if(led&&!led.deletedAt){
+        if(e.linkMode==='auto'){
+          /* آینه است: بردگی هم همان تاریخ و مبلغ را می‌گیرد تا دو جا یکی بمانند */
+          led.date=out.date;led.afn=Number(out.afn)||0;led.usd=Number(out.usd)||0;persist('ledger',led);
+          toast('مصرف و بردگی پیوندخورده با هم تازه شدند ✅');
+        }else if(!sameMoneyDate(out,led)){
+          /* ردیف دستی از بردگی جدا شد: پیوند برداشته و برای بردگی ردیف تازه با تشخیص تکراری ساخته می‌شود */
+          detachLedgerLink(e,led.id);persist('expenses',e);
+          const acc=byId('accounts',led.accountId);
+          if(acc)await saveLedgerLinked(acc,led,{date:led.date,details:led.details,receiver:led.receiver,afn:led.afn,usd:led.usd});
+        }
+      }
+    }
     else{const ne=Object.assign({id:newId(),projectId:view.projectId,kind:'entry',sort:Date.now()%100000000,deletedAt:null,createdAt:Date.now()},out);
       DB.expenses.push(ne);persist('expenses',ne);}
     render();
   },'تأیید و ذخیره',{
     preview:out=>{
       const na=base.afn-oldA+(Number(out.afn)||0), nu=base.usd-oldU+(Number(out.usd)||0);
-      return `<b>پیش‌نمایش قبل از ذخیره</b><br>جمع کل مصارف پروژه: ${fmt(na)} افغانی + $${fmt(nu)} دالر<br><span class="muted">افغانی و دالر جدا حساب می‌شود؛ بردگی داخل مصارف نیست.</span>`;
+      return `<b>پیش‌نمایش قبل از ذخیره</b><br>جمع کل مصارف پروژه: ${fmt(na)} افغانی + $${fmt(nu)} دالر<br><span class="muted">افغانی و دالر جدا حساب می‌شود؛ بردگی حساب‌ها از راه ردیف پیوندخورده یک بار داخل مصارف عمومی می‌آید.</span>`;
     },
     onDelete:id?()=>deleteExpense(id):null
   });
 }
 async function deleteExpense(id){
   const e=byId('expenses',id);
-  if(!await confirmModal('حذف مصرف',`<p>«${esc(e.details||e.date||'')}» (${money(e.afn,e.usd)}) به سطل زباله برود؟</p>`,'بله، حذف کن'))return;
-  e.deletedAt=Date.now();persist('expenses',e);render();
+  const led=linkedLedgerFor(e);
+  const extra=led&&!led.deletedAt?(e.linkMode==='auto'
+    ?'<p>این ردیف پیوند به بردگی حساب است؛ بردگی آن هم به سطل زباله می‌رود تا جمع‌ها درست بمانند.</p>'
+    :'<p>این ردیف پیوند به بردگی حساب است؛ بعد از حذف، برای آن بردگی ردیف تازه در مصارف عمومی ساخته می‌شود تا پول از جمع مصارف گم نشود.</p>'):'';
+  if(!await confirmModal('حذف مصرف',`<p>«${esc(e.details||e.date||'')}» (${money(e.afn,e.usd)}) به سطل زباله برود؟</p>${extra}`,'بله، حذف کن'))return;
+  e.deletedAt=Date.now();persist('expenses',e);
+  if(led&&!led.deletedAt){
+    if(e.linkMode==='auto'){led.deletedAt=Date.now();persist('ledger',led);}
+    else{
+      const acc=byId('accounts',led.accountId);
+      if(acc)await saveLedgerLinked(acc,led,{date:led.date,details:led.details,receiver:led.receiver,afn:led.afn,usd:led.usd});
+    }
+  }
+  render();
 }
 
 /* ================= Latest expenses ================= */
@@ -991,9 +1156,9 @@ function viewLatest(){
   else if(latestRange==='week'){fromK=jalaliKey(jalaliStr(wkStart));toK=jalaliKey(jalaliStr(wkEnd));label='این هفته (شنبه تا جمعه) — '+jalaliLabel(jalaliStr(wkStart))+' تا '+jalaliLabel(jalaliStr(wkEnd));}
   else{fromK=today.jy*10000+today.jm*100+1;toK=today.jy*10000+today.jm*100+31;label='این ماه — '+MONTHS[today.jm-1]+' '+today.jy;}
   const inRange=d=>{const k=jalaliKey(d);return k>=fromK&&k<=toK;};
-  const exp=projectExpenses(p.id).filter(e=>inRange(e.date)).map(e=>({date:e.date,details:e.details,afn:e.afn,usd:e.usd,src:'بخش مصارف',createdAt:e.createdAt,sort:e.sort,id:e.id,kind:'expense'}));
+  const exp=projectExpenses(p.id).filter(e=>inRange(e.date)).map(e=>{const la=e.linkedAccountId?byId('accounts',e.linkedAccountId):null;return{date:e.date,details:e.details,afn:e.afn,usd:e.usd,src:la?('بردگی حساب '+la.name):'بخش مصارف',createdAt:e.createdAt,sort:e.sort,id:e.id,kind:'expense'};});
   const accIds=new Set(alive(DB.accounts).filter(a=>String(a.projectId)===String(p.id)).map(a=>String(a.id)));
-  const led=alive(DB.ledger).filter(r=>r.kind!=='settlement'&&accIds.has(String(r.accountId))&&inRange(r.date))
+  const led=alive(DB.ledger).filter(r=>r.kind!=='settlement'&&accIds.has(String(r.accountId))&&inRange(r.date)&&!linkedExpenseFor(r.id))
     .map(r=>{const a=byId('accounts',r.accountId);return{date:r.date,details:r.details,afn:r.afn,usd:r.usd,src:'حساب '+(a?a.name:''),createdAt:r.createdAt,sort:r.sort,id:r.id,kind:'ledger'};});
   const all=sortRows(exp.concat(led),'latest');
   const eTot=expenseTotals(exp),lTot=expenseTotals(led);
@@ -1861,10 +2026,21 @@ function viewTrash(){
   }).join('');
   return `<h1>سطل زباله</h1>${html||'<div class="card">سطل خالی است.</div>'}`;
 }
-function restoreItem(coll,id){const x=byId(coll,id);x.deletedAt=null;persist(coll,x);render();toast('برگردانده شد ✅');}
+function restoreItem(coll,id){
+  const x=byId(coll,id);x.deletedAt=null;persist(coll,x);
+  /* ردیف پیوندخوردهٔ بردگی/مصارف با هم برگردند تا جمع‌ها یکی بمانند */
+  if(coll==='ledger'){const e=DB.expenses.find(y=>String(y.linkedLedgerId)===String(id)&&y.deletedAt);
+    if(e){e.deletedAt=null;persist('expenses',e);}}
+  if(coll==='expenses'&&x.linkedLedgerId){const l=byId('ledger',x.linkedLedgerId);
+    if(l&&l.deletedAt){l.deletedAt=null;persist('ledger',l);}}
+  render();toast('برگردانده شد ✅');
+}
 async function purgeItem(coll,id){
   if(!await confirmModal('حذف همیشگی','<p>این مورد برای همیشه پاک می‌شود و برگشتی ندارد. مطمئنی؟</p>','بله، پاک کن'))return;
+  const gone=byId(coll,id);
   DB[coll]=DB[coll].filter(x=>String(x.id)!==String(id));
+  if(coll==='ledger')DB.expenses.forEach(e=>{if(String(e.linkedLedgerId)===String(id)){detachLedgerLink(e,led.id);persist('expenses',e);}});
+  if(coll==='expenses'&&gone&&gone.linkedLedgerId){/* بردگی می‌ماند؛ ویرایش بعدی آن ردیف مصارف تازه می‌سازد */}
   if(coll==='accounts'){const child=DB.ledger.filter(r=>String(r.accountId)===String(id));
     DB.ledger=DB.ledger.filter(r=>String(r.accountId)!==String(id));
     for(const r of child)await hardDelete('ledger',r.id);}
@@ -1959,7 +2135,7 @@ function chatHandleLocal(text){
     else{fromK=today.jy*10000+today.jm*100+1;toK=today.jy*10000+today.jm*100+31;label='این ماه';}
     const list=projectExpenses(p.id).filter(e=>{const k=jalaliKey(e.date);return k>=fromK&&k<=toK;});
     const tot=expenseTotals(list);
-    chatSay('جمع مصارف '+label+' در پروژهٔ «'+p.name+'»: '+money(tot.afn,tot.usd)+' ('+list.length+' ردیف). حساب‌ها در این جمع نیست.');
+    chatSay('جمع مصارف '+label+' در پروژهٔ «'+p.name+'»: '+money(tot.afn,tot.usd)+' ('+list.length+' ردیف). بردگی ثبت‌شدهٔ حساب‌ها هم داخل این جمع است.');
     return;
   }
   /* open account */
@@ -1993,9 +2169,8 @@ function chatHandleLocal(text){
     chatSay('به حساب «'+a.name+'» مبلغ '+fmt(amount)+' '+(isUsd?'دالر':'افغانی')+' با تفصیلات «'+details+'» و تاریخ امروز اضافه شود؟',
       {run:async()=>{
         const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(a.id)).map(x=>x.sort||0));
-        const nr={id:newId(),accountId:a.id,kind:'entry',date:jalaliStr(todayJalali()),details:details,receiver:'',
-          afn:isUsd?0:amount,usd:isUsd?amount:0,sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
-        DB.ledger.push(nr);await persist('ledger',nr);cacheSave();
+        await saveLedgerLinked(a,null,{date:jalaliStr(todayJalali()),details:details,receiver:'',
+          afn:isUsd?0:amount,usd:isUsd?amount:0});cacheSave();
       }});
     return;
   }
@@ -2110,9 +2285,8 @@ function executeAiAction(action){
     chatSay('به حساب «'+a.name+'»'+(p?' در پروژهٔ «'+p.name+'»':'')+' این ردیف اضافه شود؟\nتاریخ: '+jalaliLabel(date)+
       '\nتفصیلات: '+(action.details||'ثبت با چت‌بات')+(action.receiver?'\nگیرنده: '+action.receiver:'')+'\nمبلغ: '+money(afn,usd),
       {run:async()=>{const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(a.id)).map(x=>x.sort||0));
-        const nr={id:newId(),accountId:a.id,kind:'entry',date:date,details:action.details||'ثبت با چت‌بات',
-          receiver:action.receiver||'',afn:afn,usd:usd,sort:maxSort+1,deletedAt:null,createdAt:Date.now()};
-        DB.ledger.push(nr);await persist('ledger',nr);cacheSave();}});
+        await saveLedgerLinked(a,null,{date:date,details:action.details||'ثبت با چت‌بات',
+          receiver:action.receiver||'',afn:afn,usd:usd});cacheSave();}});
   }
 }
 let chatBusy=false;
@@ -2245,6 +2419,8 @@ function render(){
     default:content=viewProjects();
   }
   app.innerHTML=shell(content);
+  const tb=document.querySelector('header.top');
+  if(tb)document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px');
   updateBanner();
   if(view.name==='chat')renderChatLog();
 }
