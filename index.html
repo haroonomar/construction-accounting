@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-attendance-sections-v7">
+<meta name="app-version" content="2027-01-02-attendance-worker-actions-v8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -205,6 +205,10 @@ table.att-table .att-name{text-align:right;font-weight:800;font-size:10.5px;line
 .att-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 table.att-table .att-name small{color:var(--muted);font-weight:400;font-size:8.5px}
 table.att-table .att-note{font-size:10px;font-weight:700}
+.att-row-actions{display:flex;justify-content:center;gap:3px;margin-top:2px}
+.att-row-actions button{width:19px;height:19px;padding:0;border-radius:6px;border:1px solid var(--grid);background:transparent;color:var(--gold);font-size:11px;line-height:1;cursor:pointer}
+.att-row-actions button.del{color:var(--red)}
+.att-row-actions button:active{background:rgba(214,177,94,.2)}
 .daybtn{display:block;width:100%;min-height:24px;background:transparent;border:1px dashed var(--grid);border-radius:7px;font-size:11.5px;font-weight:900;padding:2px 0;color:var(--text)}
 .daybtn:active{background:rgba(214,177,94,.2)}
 .daybtn.p{color:var(--green)} .daybtn.a{color:var(--red)} .daybtn.h{color:#ffb43c} .daybtn.e{color:var(--muted)}
@@ -1044,7 +1048,8 @@ function attendanceTable(w){
       <td class="num">${fmt(c.work)}</td><td class="num">${fmt(r.taken||0)}</td>
       <td class="num">${fmt(r.prevRemaining||0)}</td>
       <td class="num" style="font-weight:900;color:${settled?'var(--green)':'var(--text)'}">${fmt(c.remaining)}</td>
-      <td class="att-note" style="color:${settled?'var(--green)':'var(--red)'}">${settled?'تصفیه شد':'باقی'}</td></tr>`;
+      <td class="att-note" style="color:${settled?'var(--green)':'var(--red)'}">${settled?'تصفیه شد':'باقی'}
+      <span class="att-row-actions"><button type="button" title="ویرایش کارگر" aria-label="ویرایش ${esc(r.name)}" onclick="editRow(${r.id})">✎</button><button type="button" class="del" title="حذف کارگر" aria-label="حذف ${esc(r.name)}" onclick="deleteRow(${r.id})">🗑</button></span></td></tr>`;
   }).join('');
   if(!all.length)return '<p class="muted">کارگری در این هفته نیست. با دکمهٔ «+ کارگر» اضافه کن.</p>';
   return `<div class="tablewrap att-wrap"><table class="att-table">
