@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
-<meta name="app-version" content="2027-01-02-expenses-linked-bardagi-v10">
+<meta name="app-version" content="2027-01-02-expenses-amount-center-v11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,8 +128,10 @@ table.excel-table col.c-no{width:38px} table.excel-table col.c-date{width:76px}
 table.excel-table col.c-amount{width:104px} table.excel-table col.c-name{width:31%}
 .cell-main{font-weight:800;display:block}
 .cell-sub{display:block;color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:1px;font-weight:400}
-.amount-lines{direction:ltr;text-align:center;font-weight:900;white-space:nowrap}
+.amount-lines{direction:ltr;text-align:center;font-weight:900;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.amount-lines .amt-line{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .amount-lines .cell-sub{direction:rtl;text-align:center;white-space:nowrap;font-size:10.5px}
+table.excel-table.exp-table td:last-child{text-align:center}
 table.excel-table th:last-child{text-align:center}
 /* Expenses: month/day heads stay on top while scrolling; tap head again to collapse */
 .month-head{position:sticky;top:var(--topbar-h,64px);z-index:30;background:var(--bg2);padding:7px 6px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -428,10 +430,10 @@ function money(afn,usd){
 
 function amountCell(afn,usd,sub){
   const lines=[];
-  if(Number(afn))lines.push(fmt(afn)+' <span class="cur afn">افغانی</span>');
-  if(Number(usd))lines.push('$'+fmt(usd)+' <span class="cur usd">دالر</span>');
-  if(!lines.length)lines.push('0');
-  return `<div class="amount-lines">${lines.join('<br>')}${sub?`<span class="cell-sub">${sub}</span>`:''}</div>`;
+  if(Number(afn))lines.push('<span class="amt-line">'+fmt(afn)+' <span class="cur afn">افغانی</span></span>');
+  if(Number(usd))lines.push('<span class="amt-line">$'+fmt(usd)+' <span class="cur usd">دالر</span></span>');
+  if(!lines.length)lines.push('<span class="amt-line">0</span>');
+  return `<div class="amount-lines">${lines.join('')}${sub?`<span class="cell-sub">${sub}</span>`:''}</div>`;
 }
 function compactAmount(afn,usd){
   const lines=[];
@@ -1083,7 +1085,7 @@ function viewExpenses(){
       <button class="btn ghost" onclick="go('import')">واردات</button>
     </div>
     ${html||'<div class="card">مصرفی نیست.</div>'}
-    <div class="sticky-total"><span>جمع کل مصارف: <b>${fmt(total.afn)} افغانی</b></span><span><b>$${fmt(total.usd)} دالر</b></span></div>`;
+    <div class="sticky-total" style="justify-content:center;text-align:center"><span>جمع کل مصارف: <b>${fmt(total.afn)} افغانی</b></span><span><b>$${fmt(total.usd)} دالر</b></span></div>`;
 }
 function toggleMonth(mk){expandedMonths.has(mk)?expandedMonths.delete(mk):expandedMonths.add(mk);render();}
 function editExpense(id){
