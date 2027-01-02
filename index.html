@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابداری شرکت ساختمانی</title>
 <meta name="theme-color" content="#0B1424">
+<meta name="app-version" content="2027-01-02-mobile-excel-v4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -109,6 +112,81 @@ tr.taprow{cursor:pointer} tr.taprow:active{background:rgba(214,177,94,.14)}
 .checkline input{width:auto}
 .part-off{opacity:.45}
 #printArea{display:none}
+
+/* Excel-like mobile sheets (2027-01-02): compact, no forced horizontal scroll */
+.sheet-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 0;margin:8px 0 0;scrollbar-width:none}
+.sheet-tabs::-webkit-scrollbar{display:none}
+.sheet-tab{flex:0 0 auto;border:1px solid var(--grid);border-bottom:none;background:var(--card);color:var(--muted);border-radius:12px 12px 0 0;padding:8px 14px;font-size:14px;font-weight:800;min-height:40px}
+.sheet-tab.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.excel-card{padding:8px!important}
+.excel-card h2{font-size:16px;margin:2px 4px 8px}
+.tablewrap.excel-wrap{overflow-x:visible;border-radius:10px}
+table.excel-table{min-width:0;width:100%;table-layout:fixed;font-size:13.5px;line-height:1.45}
+table.excel-table th,table.excel-table td{padding:6px 7px;vertical-align:middle;overflow-wrap:anywhere}
+table.excel-table th{font-size:13px;white-space:nowrap}
+table.excel-table col.c-no{width:38px} table.excel-table col.c-date{width:76px}
+table.excel-table col.c-amount{width:104px} table.excel-table col.c-name{width:31%}
+.cell-main{font-weight:800;display:block}
+.cell-sub{display:block;color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:1px;font-weight:400}
+.amount-lines{direction:ltr;text-align:left;font-weight:900;white-space:nowrap}
+.amount-lines .cell-sub{direction:rtl;text-align:left;white-space:nowrap;font-size:10.5px}
+.cur{display:inline-block;border-radius:99px;padding:0 7px;font-size:10.5px;font-weight:900;vertical-align:1px}
+.cur.afn{background:rgba(94,168,255,.18);color:var(--blue);border:1px solid rgba(94,168,255,.45)}
+.cur.usd{background:rgba(62,207,142,.16);color:var(--green);border:1px solid rgba(62,207,142,.45)}
+tr.day-total td{background:rgba(214,177,94,.14);font-weight:900;color:var(--gold)}
+tr.month-band td{background:var(--head);color:var(--gold);font-weight:900}
+.compact-stat{display:grid;gap:8px;margin:10px 0}
+.compact-stat.cols3{grid-template-columns:repeat(3,1fr)}
+.compact-stat.cols2{grid-template-columns:repeat(2,1fr)}
+.compact-stat .box{background:var(--card2);border:1px solid var(--grid);border-radius:12px;padding:8px 10px;min-width:0}
+.compact-stat .box.afn-total,.compact-stat .box.usd-total{border:2px solid var(--gold)}
+.compact-stat .muted{font-size:12px}
+.compact-stat .num{font-size:17px;font-weight:900;color:var(--gold);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.action-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 0 4px;scrollbar-width:none}
+.action-scroll::-webkit-scrollbar{display:none}
+.action-scroll .btn{flex:0 0 auto;min-height:42px;padding:8px 14px;font-size:14px}
+.action-scroll select{flex:0 0 auto;width:auto;min-height:42px;padding:7px 9px;font-size:13px}
+.action-scroll input{flex:1 0 170px;min-height:42px;padding:8px 11px;font-size:14px}
+.month-head{font-size:13.5px;flex-wrap:nowrap}
+.month-head h2{white-space:nowrap}
+.month-head b{font-size:13px;text-align:left}
+.toolbar-compact{display:flex;gap:8px;margin:0 0 8px}
+.toolbar-compact input{flex:1;min-width:0;padding:9px 11px;font-size:15px}
+.toolbar-compact select{flex:0 0 auto;width:auto;padding:8px 9px;font-size:13px}
+.sticky-total{position:sticky;bottom:74px;z-index:40;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;background:var(--bg2);border:1px solid var(--gold);border-radius:12px;padding:7px 10px;margin:8px 0 0;font-size:12.5px;box-shadow:var(--shadow)}
+.sticky-total b{direction:ltr;unicode-bidi:embed}
+.form-preview{background:rgba(214,177,94,.13);border:1px solid var(--gold);border-radius:12px;padding:11px 13px;line-height:1.9;font-size:14px;margin:4px 0 12px}
+.modal .field{margin-bottom:10px}
+.modal input,.modal select,.modal textarea{font-size:16px;padding:12px}
+.modal label{font-size:13.5px}
+@media(max-width:640px){
+  .wrap{padding:8px 8px 150px}
+  .topin{padding:7px 8px;gap:6px}
+  .logo{font-size:15px}
+  .searchbox{flex:1 1 150px;max-width:none;order:3}
+  .searchbox input{padding:8px 10px;font-size:14px}
+  .topin select{max-width:104px;padding:6px 7px;font-size:12px}
+  .topin .btn.small{padding:7px 10px}
+  h1{font-size:20px;margin:4px 0 8px}
+  .card{padding:11px;margin-bottom:10px}
+  table.excel-table{font-size:13px}
+  table.excel-table th,table.excel-table td{padding:5px 6px}
+  table.excel-table col.c-no{width:42px} table.excel-table col.c-date{width:68px}
+  table.excel-table col.c-amount-sm{width:94px}
+  table.excel-table col.c-no-sm{width:38px} table.excel-table col.c-date-sm{width:68px}
+  table.excel-table th{font-size:12px}
+  table.excel-table td:nth-child(2){font-size:12px;padding-left:3px;padding-right:3px}
+  table.excel-table col.c-amount{width:112px}
+  .compact-stat{gap:6px;margin:8px 0}
+  .compact-stat .box{padding:6px 8px}
+  .compact-stat .num{font-size:15.5px}
+  .compact-stat .muted{font-size:11px;line-height:1.35}
+  .month-head .badge{display:none}
+  .excel-card h2{font-size:15px;margin-bottom:5px}
+  .sheet-tabs{padding-top:5px;margin-top:5px}
+  .sheet-tab{padding:6px 12px;min-height:36px}
+  .sticky-total{bottom:70px}
+}
 @media print{
   body{background:#fff;color:#000}
   header.top,nav.tabs,.wrap,.toast,.modal-bg{display:none!important}
@@ -228,7 +306,7 @@ let DB={projects:[],accounts:[],ledger:[],expenses:[],weeks:[],rows:[]};
 let user=null, loaded=false, accessWarn=false;
 let view={name:'projects',projectId:null,accountId:null,weekId:null};
 let sortMode=JSON.parse(localStorage.getItem('ca_sorts')||'{}');
-let expandedMonths=new Set(), expandedDays=new Set(), openCards=new Set(), daysInit=false, showSettled=false, latestRange='today', expQuery='';
+let expandedMonths=new Set(), expandedDays=new Set(), openCards=new Set(), daysInit=false, showSettled=false, latestRange='today', expQuery='', accQuery='';
 let chatLog=[], importParts=null, importDupSkip=true;
 const $=s=>document.querySelector(s);
 const alive=a=>a.filter(x=>!x.deletedAt);
@@ -257,6 +335,28 @@ function sortSelect(tab){
 function money(afn,usd){
   let p=[]; if(afn)p.push(fmt(afn)+' افغانی'); if(usd)p.push(fmt(usd)+' دالر');
   return p.length?p.join(' + '):'0';
+}
+
+function amountCell(afn,usd,sub){
+  const lines=[];
+  if(Number(afn))lines.push(fmt(afn)+' <span class="cur afn">افغانی</span>');
+  if(Number(usd))lines.push('$'+fmt(usd)+' <span class="cur usd">دالر</span>');
+  if(!lines.length)lines.push('0');
+  return `<div class="amount-lines">${lines.join('<br>')}${sub?`<span class="cell-sub">${sub}</span>`:''}</div>`;
+}
+function compactAmount(afn,usd){
+  const lines=[];
+  if(Number(afn)||!Number(usd))lines.push(fmt(afn||0));
+  if(Number(usd))lines.push('$'+fmt(usd));
+  return `<div class="amount-lines">${lines.join('<br>')}</div>`;
+}
+function rowNumbers(list){
+  const logical=list.slice().sort((a,b)=>((a.sort||0)-(b.sort||0))||(a.id-b.id));
+  const map={};logical.forEach((r,i)=>{map[r.id]=i+1;});return map;
+}
+function sheetTabs(pid,active){
+  const t=(key,label,viewName)=>`<button class="sheet-tab ${active===key?'on':''}" onclick="go('${viewName}',{projectId:${pid}})">${label}</button>`;
+  return `<div class="sheet-tabs" role="tablist">${t('expenses','مصارف','expenses')}${t('accounts','حساب‌ها','project')}${t('attendance','حاضری','attendance')}${t('latest','آخرین مصارف','latest')}</div>`;
 }
 function cacheSave(){try{localStorage.setItem('ca_cache',JSON.stringify({db:DB,at:Date.now()}));}catch(e){}}
 function cacheLoad(){try{const c=JSON.parse(localStorage.getItem('ca_cache')||'null');if(c&&c.db){DB=c.db;return true;}}catch(e){}return false;}
@@ -348,7 +448,7 @@ function openModal(html){
   d.innerHTML=`<div class="modal">${html}</div>`;
   d.addEventListener('click',e=>{if(e.target===d)closeModal();});
   document.body.appendChild(d);
-  const f=d.querySelector('input,textarea,select');if(f)setTimeout(()=>f.focus(),60);
+  const f=d.querySelector('input:not([readonly]),textarea,select');if(f)setTimeout(()=>f.focus(),60);
   return d;
 }
 function confirmModal(title,bodyHtml,yesText='بله'){
@@ -360,25 +460,36 @@ function confirmModal(title,bodyHtml,yesText='بله'){
     d.querySelector('#cfNo').onclick=()=>{closeModal();res(false);};
   });
 }
-function openForm(title,fields,initial,onSubmit,submitText='ذخیره'){
+function openForm(title,fields,initial,onSubmit,submitText='ذخیره',opts={}){
   const html=`<h2>${esc(title)}</h2><form id="genForm">`+fields.map(f=>{
     const v=initial&&initial[f.k]!=null?initial[f.k]:'';
     if(f.type==='select')return `<div class="field"><label>${esc(f.label)}</label><select name="${f.k}">${f.options.map(o=>`<option value="${esc(o.v)}" ${String(o.v)===String(v)?'selected':''}>${esc(o.t)}</option>`).join('')}</select></div>`;
     if(f.type==='textarea')return `<div class="field"><label>${esc(f.label)}</label><textarea name="${f.k}" rows="3">${esc(v)}</textarea></div>`;
     if(f.type==='checkbox')return `<div class="field"><label class="checkline"><input type="checkbox" name="${f.k}" ${v?'checked':''}> ${esc(f.label)}</label></div>`;
+    if(f.type==='static')return `<div class="field"><label>${esc(f.label)}</label><input name="${f.k}" value="${esc(v)}" readonly dir="ltr"></div>`;
     return `<div class="field"><label>${esc(f.label)}</label><input name="${f.k}" type="${f.type||'text'}" value="${esc(v)}" ${f.ph?`placeholder="${esc(f.ph)}"`:''} ${f.type==='number'?'inputmode="decimal" step="any"':''}></div>`;
-  }).join('')+`<div class="row" style="margin-top:6px"><button class="btn" type="submit">${esc(submitText)}</button>
-    <button class="btn ghost" type="button" onclick="closeModal()">لغو</button></div></form>`;
+  }).join('')+(opts.preview?'<div class="form-preview" id="formPreview"></div>':'')+`<div class="row" style="margin-top:6px"><button class="btn" type="submit">${esc(submitText)}</button>
+    <button class="btn ghost" type="button" onclick="closeModal()">لغو</button>
+    ${opts.onDelete?'<button class="btn danger" type="button" id="formDelete">حذف ردیف</button>':''}</div></form>`;
   const d=openModal(html);
-  d.querySelector('#genForm').onsubmit=e=>{
-    e.preventDefault();
-    const out={};
+  const collect=()=>{
+    const out={};const form=d.querySelector('#genForm');
     for(const f of fields){
-      const el=e.target.elements[f.k];
+      const el=form.elements[f.k];
       if(f.type==='checkbox')out[f.k]=el.checked?1:0;
       else if(f.type==='number')out[f.k]=parseAmount(el.value);
       else out[f.k]=toLatin(el.value.trim());
     }
+    return out;
+  };
+  if(opts.preview){
+    const upd=()=>{const pv=d.querySelector('#formPreview');if(pv)pv.innerHTML=opts.preview(collect());};
+    d.querySelector('#genForm').addEventListener('input',upd);upd();
+  }
+  if(opts.onDelete)d.querySelector('#formDelete').onclick=()=>{closeModal();opts.onDelete();};
+  d.querySelector('#genForm').onsubmit=e=>{
+    e.preventDefault();
+    const out=collect();
     closeModal();onSubmit(out);
   };
 }
@@ -514,28 +625,36 @@ function viewProject(){
   const rows=accs.map(a=>{
     const t=accountTotals(a.id);bA+=t.afn;bU+=t.usd;cA+=Number(a.claimAfn)||0;cU+=Number(a.claimUsd)||0;
     const remA=(Number(a.claimAfn)||0)-t.afn,remU=(Number(a.claimUsd)||0)-t.usd;
-    return `<tr class="taprow" onclick="go('account',{projectId:${p.id},accountId:${a.id}})"><td><b>${esc(a.name)}</b>
-      ${a.fatherName?'<div class="muted">ولد '+esc(a.fatherName)+'</div>':''}${a.archived?' <span class="badge">آرشیف</span>':''}</td>
-      <td>${esc(a.role||'')}</td><td class="num">${fmt(a.claimAfn||0)}${a.claimUsd?'<br>'+fmt(a.claimUsd)+' $':''}</td>
-      <td class="num">${fmt(t.afn)}${t.usd?'<br>'+fmt(t.usd)+' $':''}</td>
-      <td class="num"><b>${fmt(remA)}</b>${remU||a.claimUsd?'<br>'+fmt(remU)+' $':''}</td>
-      <td style="white-space:nowrap"><button class="btn ghost small" onclick="event.stopPropagation();editAccount(${a.id})">ویرایش</button></td></tr>`;
+    return `<tr class="taprow" onclick="go('account',{projectId:${p.id},accountId:${a.id}})">
+      <td><span class="cell-main">${esc(a.name)}</span><span class="cell-sub">${esc(a.role||'')}${a.fatherName?' · ولد '+esc(a.fatherName):''}${a.archived?' · آرشیف':''}</span></td>
+      <td>${compactAmount(a.claimAfn||0,a.claimUsd||0)}</td>
+      <td>${compactAmount(t.afn,t.usd)}</td>
+      <td>${compactAmount(remA,remU)}</td></tr>`;
   }).join('');
   return `<div class="row"><button class="btn ghost small" onclick="go('projects')">← پروژه‌ها</button><h1 style="margin:0">${esc(p.name)}</h1></div>
-    <div class="stat" style="margin:14px 0">
-      ${expenseSummaryCards(exp)}
+    ${sheetTabs(p.id,'accounts')}
+    <div class="compact-stat cols2">
+      <div class="box afn-total"><div class="muted">مجموع مصارف افغانی</div><div class="num">${fmt(exp.afn)}</div><div class="muted">حساب‌ها شامل نیست</div></div>
+      <div class="box usd-total"><div class="muted">💵 مجموع مصارف دالر</div><div class="num">$${fmt(exp.usd)}</div><div class="muted">حساب‌ها شامل نیست</div></div>
+    </div>
+    <div class="compact-stat cols3" style="margin-top:0">
       <div class="box"><div class="muted">جمع طلب/کارکرد</div><div class="num">${fmt(cA)}</div><div class="muted">افغانی${cU?' + '+fmt(cU)+' دالر':''}</div></div>
       <div class="box"><div class="muted">جمع بردگی</div><div class="num">${fmt(bA)}</div><div class="muted">افغانی${bU?' + '+fmt(bU)+' دالر':''}</div></div>
-      <div class="box"><div class="muted">باقی</div><div class="num">${fmt(cA-bA)}</div><div class="muted">افغانی${cU||bU?' + '+fmt(cU-bU)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">باقی طلب</div><div class="num">${fmt(cA-bA)}</div><div class="muted">افغانی${cU||bU?' + '+fmt(cU-bU)+' دالر':''}</div></div>
     </div>
-    <div class="row" style="margin-bottom:12px">
+    <div class="action-scroll">
       <button class="btn" onclick="editAccount(null)">+ حساب جدید</button>
       <button class="btn ghost" onclick="go('expenses',{projectId:${p.id}})">مصارف</button>
       <button class="btn ghost" onclick="go('attendance',{projectId:${p.id}})">حاضری</button>
       <button class="btn ghost" onclick="go('latest',{projectId:${p.id}})">آخرین مصارف</button>
+      <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
+      <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
     </div>
-    <div class="card"><h2>حساب‌های طرف‌حساب</h2>
-    ${accs.length?`<div class="tablewrap"><table><thead><tr><th>نام</th><th>بخش کاری</th><th class="num">طلب/کارکرد</th><th class="num">بردگی</th><th class="num">باقی</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+    <div class="card excel-card"><h2>حساب‌های طرف‌حساب</h2>
+    ${accs.length?`<div class="tablewrap excel-wrap"><table class="excel-table"><colgroup><col class="c-name"><col><col><col></colgroup>
+      <thead><tr><th>حساب / بخش</th><th>طلب</th><th>بردگی</th><th>باقی</th></tr></thead><tbody>${rows}
+      <tr class="day-total"><td>جمع حساب‌ها</td><td>${compactAmount(cA,cU)}</td><td>${compactAmount(bA,bU)}</td><td>${compactAmount(cA-bA,cU-bU)}</td></tr>
+      </tbody></table></div>`
       :'<p class="muted">هنوز حسابی در این پروژه نیست.</p>'}</div>`;
 }
 function editAccount(id){
@@ -560,6 +679,7 @@ function viewAccount(){
   if(!a)return viewProject();
   const p=byId('projects',a.projectId);
   const logical=alive(DB.ledger).filter(r=>String(r.accountId)===String(a.id)).sort((x,y)=>((x.sort||0)-(y.sort||0))||(x.id-y.id));
+  const nums=rowNumbers(logical);
   let period=0;const periodOf={};
   for(const r of logical){periodOf[r.id]=period;if(r.kind==='settlement')period++;}
   const settlements=logical.filter(r=>r.kind==='settlement').length;
@@ -567,50 +687,63 @@ function viewAccount(){
   const remA=(Number(a.claimAfn)||0)-t.afn,remU=(Number(a.claimUsd)||0)-t.usd;
   let display=sortRows(logical,'account');
   if(settlements&&!showSettled)display=display.filter(r=>periodOf[r.id]===period||r.kind==='settlement');
+  if(accQuery){const q=normFa(accQuery);display=display.filter(r=>normFa((r.details||'')+' '+(r.receiver||'')+' '+(r.date||'')+' '+nums[r.id]).includes(q));}
   let runA=0,runU=0;const running={};
   for(const r of logical){if(r.kind!=='settlement'){runA+=Number(r.afn)||0;runU+=Number(r.usd)||0;}running[r.id]={afn:runA,usd:runU};}
   const rows=display.map(r=>{
-    if(r.kind==='settlement')return `<tr class="settle taprow" onclick="editLedger(${r.id})"><td colspan="3">✔ تصفیه شد — ${esc(r.date||'')} ${esc(r.details||'')}</td>
-      <td class="num">${fmt(r.afn||0)}${r.usd?'<br>'+fmt(r.usd)+' $':''}</td><td></td>
-      <td><button class="btn ghost small" onclick="editLedger(${r.id})">ویرایش</button>
-      <button class="btn ghost small" onclick="event.stopPropagation();deleteLedger(${r.id})">حذف</button></td></tr>`;
+    if(r.kind==='settlement')return `<tr class="settle taprow" onclick="editLedger(${r.id})"><td colspan="4">✔ تصفیه شد — ${esc(r.date||'')} ${esc(r.details||'')}</td></tr>`;
+    const runSub='جمع: '+fmt(running[r.id].afn)+(running[r.id].usd?' · $'+fmt(running[r.id].usd):'');
     return `<tr class="taprow" onclick="editLedger(${r.id})" style="background:${PERIOD_COLORS[periodOf[r.id]%PERIOD_COLORS.length]}">
-      <td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td>${esc(r.receiver||'')}</td>
-      <td class="num">${r.afn?fmt(r.afn):''}${r.usd?'<br>'+fmt(r.usd)+' $':''}</td>
-      <td class="num muted">${fmt(running[r.id].afn)}${running[r.id].usd?'<br>'+fmt(running[r.id].usd)+' $':''}</td>
-      <td style="white-space:nowrap"><button class="btn ghost small" onclick="editLedger(${r.id})">ویرایش</button>
-      <button class="btn ghost small" onclick="event.stopPropagation();deleteLedger(${r.id})">حذف</button></td></tr>`;
+      <td class="center">${nums[r.id]}</td>
+      <td style="white-space:nowrap">${esc(r.date||'')}</td>
+      <td><span class="cell-main">${esc(r.details||'')}</span>${r.receiver?`<span class="cell-sub">گیرنده: ${esc(r.receiver)}</span>`:''}</td>
+      <td>${amountCell(r.afn,r.usd,runSub)}</td></tr>`;
   }).join('');
   return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${a.projectId}})">← ${esc(p?p.name:'پروژه')}</button>
     <h1 style="margin:0">${esc(a.name)}</h1>${a.fatherName?`<span class="muted">ولد ${esc(a.fatherName)}</span>`:''}
-    ${a.role?`<span class="badge">${esc(a.role)}</span>`:''}</div>
-    <div class="stat" style="margin:14px 0">
+    </div>
+    ${sheetTabs(a.projectId,'accounts')}
+    <div class="compact-stat cols3">
       <div class="box"><div class="muted">طلب/کارکرد</div><div class="num">${fmt(a.claimAfn||0)}</div><div class="muted">افغانی${a.claimUsd?' + '+fmt(a.claimUsd)+' دالر':''}</div></div>
       <div class="box"><div class="muted">جمع بردگی</div><div class="num">${fmt(t.afn)}</div><div class="muted">افغانی${t.usd?' + '+fmt(t.usd)+' دالر':''}</div></div>
-      <div class="box"><div class="muted">باقی</div><div class="num">${fmt(remA)}</div><div class="muted">افغانی${remU||a.claimUsd?' + '+fmt(remU)+' دالر':''}</div></div>
+      <div class="box"><div class="muted">باقی طلب</div><div class="num">${fmt(remA)}</div><div class="muted">افغانی${remU||a.claimUsd?' + '+fmt(remU)+' دالر':''}</div></div>
     </div>
-    <div class="row" style="margin-bottom:12px">
+    <div class="action-scroll">
       <button class="btn" onclick="editLedger(null)">+ ردیف بردگی</button>
       <button class="btn ghost" onclick="addSettlement()">✔ تصفیه</button>
+      <input id="accSearch" placeholder="جستجو در تفصیلات یا گیرنده…" value="${esc(accQuery)}" oninput="accQuery=this.value;render();const i=document.getElementById('accSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      ${sortSelect('account')}
       <button class="btn ghost" onclick="editAccount(${a.id})">ویرایش حساب/طلب</button>
-      <button class="btn ghost" onclick="mergeAccount(${a.id})">ادغام با حساب دیگر</button>
-      <button class="btn ghost" onclick="deleteAccount(${a.id})">حذف کامل حساب</button>
-      <span class="sp"></span>${sortSelect('account')}
-      ${settlements?`<button class="btn ghost small" onclick="showSettled=!showSettled;render()">${showSettled?'پنهان‌کردن بخش تصفیه‌شده':'نمایش بخش تصفیه‌شده'}</button>`:''}
+      <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
+      <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
+      <button class="btn ghost" onclick="mergeAccount(${a.id})">ادغام</button>
+      <button class="btn ghost" onclick="deleteAccount(${a.id})">حذف حساب</button>
+      ${settlements?`<button class="btn ghost" onclick="showSettled=!showSettled;render()">${showSettled?'پنهان‌کردن تصفیه‌شده':'نمایش تصفیه‌شده'}</button>`:''}
     </div>
-    <div class="card"><h2>دفتر بردگی</h2>
-    ${display.length?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>گیرنده</th><th class="num">مبلغ</th><th class="num">جمع تا اینجا</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
-      :'<p class="muted">ردیفی نیست'+(settlements&&!showSettled?' (بخش تصفیه‌شده پنهان است)':'')+'.</p>'}</div>`;
+    <div class="card excel-card"><h2>دفتر بردگی</h2>
+    ${display.length?`<div class="tablewrap excel-wrap"><table class="excel-table"><colgroup><col class="c-no"><col class="c-date"><col><col class="c-amount"></colgroup>
+      <thead><tr><th class="center">شماره</th><th>تاریخ</th><th>تفصیلات</th><th>مبلغ بردگی</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      :'<p class="muted">ردیفی نیست'+(settlements&&!showSettled?' (بخش تصفیه‌شده پنهان است)':'')+'.</p>'}
+    <div class="sticky-total"><span>جمع بردگی: <b>${fmt(t.afn)} افغانی${t.usd?' + $'+fmt(t.usd):''}</b></span><span>باقی: <b>${fmt(remA)}${remU||a.claimUsd?' + $'+fmt(remU):''}</b></span></div>
+    </div>`;
 }
 function editLedger(id,kind){
+  const a=byId('accounts',view.accountId);
   const r=id?byId('ledger',id):{date:jalaliStr(todayJalali()),details:'',receiver:'',afn:0,usd:0};
   const isSettle=(kind==='settlement')||(r&&r.kind==='settlement');
-  openForm(isSettle?'تصفیه حساب':(id?'ویرایش ردیف':'ردیف بردگی جدید'),[
+  const logical=alive(DB.ledger).filter(x=>String(x.accountId)===String(view.accountId));
+  const nums=rowNumbers(logical);
+  const seq=id?nums[id]:(logical.length+1);
+  const base=accountTotals(view.accountId);
+  const oldA=id&&!isSettle?(Number(r.afn)||0):0, oldU=id&&!isSettle?(Number(r.usd)||0):0;
+  openForm(isSettle?'تصفیه حساب':(id?'ویرایش ردیف بردگی':'ردیف بردگی جدید'),[
+    {k:'seq',label:'شماره',type:'static'},
     jalaliField,
     {k:'details',label:isSettle?'جملهٔ تصفیه (به گفتهٔ خودت)':'تفصیلات',type:'textarea'},
-    {k:'receiver',label:'گیرنده'},
+    {k:'receiver',label:'گیرندهٔ پول'},
     {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}
-  ],r,out=>{
+  ],Object.assign({seq:seq},r),out=>{
+    delete out.seq;
     if(id){Object.assign(r,out);persist('ledger',r);}
     else{
       const maxSort=Math.max(0,...DB.ledger.filter(x=>String(x.accountId)===String(view.accountId)).map(x=>x.sort||0));
@@ -618,6 +751,14 @@ function editLedger(id,kind){
       DB.ledger.push(nr);persist('ledger',nr);
     }
     render();
+  },'تأیید و ذخیره',{
+    preview:out=>{
+      if(isSettle)return 'پیش‌نمایش: خط تصفیه در ادامهٔ همین جدول ثبت می‌شود؛ جمع بردگی و باقی طلب تغییر نمی‌کند.';
+      const na=base.afn-oldA+(Number(out.afn)||0), nu=base.usd-oldU+(Number(out.usd)||0);
+      const ra=(Number(a&&a.claimAfn)||0)-na, ru=(Number(a&&a.claimUsd)||0)-nu;
+      return `<b>پیش‌نمایش قبل از ذخیره</b><br>جمع بردگی: ${fmt(na)} افغانی${nu?' + $'+fmt(nu)+' دالر':''}<br>باقی طلب: ${fmt(ra)} افغانی${ru||(a&&a.claimUsd)?' + $'+fmt(ru)+' دالر':''}`;
+    },
+    onDelete:id?()=>deleteLedger(id):null
   });
 }
 function addSettlement(){editLedger(null,'settlement');}
@@ -658,9 +799,11 @@ function viewExpenses(){
   const p=byId('projects',view.projectId)||currentProject();
   if(!p)return viewProjects();
   view.projectId=p.id;
-  let list=projectExpenses(p.id);
+  const all=projectExpenses(p.id);
+  const nums=rowNumbers(all);
+  let list=all;
   const total=expenseTotals(list);
-  if(expQuery){const q=normFa(expQuery);list=list.filter(e=>normFa((e.details||'')+' '+(e.invoiceNote||'')+' '+(e.date||'')).includes(q));}
+  if(expQuery){const q=normFa(expQuery);list=list.filter(e=>normFa((e.details||'')+' '+(e.invoiceNote||'')+' '+(e.date||'')+' '+nums[e.id]).includes(q));}
   const mode=sortMode['expenses']||'newest';
   const groups={};
   for(const e of list){
@@ -683,43 +826,67 @@ function viewExpenses(){
     let body='';
     if(open){
       const dayKeys=Object.keys(days).sort((a,b)=>mode==='newest'?jalaliKey(b)-jalaliKey(a):jalaliKey(a)-jalaliKey(b));
-      if(!daysInit&&dayKeys.length){expandedDays.add(dayKeys[0]);daysInit=true;}
-      body=dayKeys.map(dk=>{
+      if(!daysInit&&dayKeys.length){let shown=0;for(const dk of dayKeys){expandedDays.add(dk);shown+=days[dk].length;if(shown>=8)break;}daysInit=true;}
+      const trs=dayKeys.map(dk=>{
         const dList=sortRows(days[dk],'expenses');const dTot=expenseTotals(dList);
         const dOpen=expandedDays.has(dk)||!!expQuery;
-        return `<div class="day-head card-head" onclick="toggleDayGroup('${dk}')" role="button" aria-expanded="${dOpen}"><span class="chev">${dOpen?'▾':'▸'}</span><span>${esc(jalaliLabel(dk))} — جمع روز: ${money(dTot.afn,dTot.usd)}</span><span class="badge">${dList.length} ردیف</span></div>
-        ${dOpen?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>یادداشت فاکتور</th><th class="num">افغانی</th><th class="num">دالر</th><th></th></tr></thead><tbody>
-        ${dList.map(e=>`<tr class="taprow" onclick="editExpense(${e.id})"><td style="white-space:nowrap">${esc(e.date||'')}</td><td>${esc(e.details||'')}</td><td>${esc(e.invoiceNote||'')}</td>
-          <td class="num">${e.afn?fmt(e.afn):''}</td><td class="num">${e.usd?fmt(e.usd):''}</td>
-          <td style="white-space:nowrap"><button class="btn ghost small" onclick="editExpense(${e.id})">ویرایش</button>
-          <button class="btn ghost small" onclick="event.stopPropagation();deleteExpense(${e.id})">حذف</button></td></tr>`).join('')}
-        </tbody></table></div>`:''}`;
+        const head=`<tr class="day-total taprow" onclick="toggleDayGroup('${dk}')"><td colspan="3">${dOpen?'▾':'▸'} جمع روز ${esc(jalaliLabel(dk))} <span class="cell-sub">${dList.length} ردیف</span></td><td>${amountCell(dTot.afn,dTot.usd)}</td></tr>`;
+        if(!dOpen)return head;
+        return dList.map(e=>`<tr class="taprow" onclick="editExpense(${e.id})">
+          <td class="center">${nums[e.id]}</td><td style="white-space:nowrap">${esc(e.date||'')}</td>
+          <td><span class="cell-main">${esc(e.details||'')}</span>${e.invoiceNote?`<span class="cell-sub">توضیحات فاکتور: ${esc(e.invoiceNote)}</span>`:''}</td>
+          <td>${amountCell(e.afn,e.usd)}</td></tr>`).join('')+head;
       }).join('');
+      body=`<div class="tablewrap excel-wrap"><table class="excel-table"><colgroup><col class="c-no-sm"><col class="c-date-sm"><col><col class="c-amount-sm"></colgroup>
+        <thead><tr><th class="center">شماره</th><th>تاریخ</th><th>تفصیلات</th><th>مبلغ</th></tr></thead><tbody>${trs}
+        <tr class="month-band"><td colspan="3">جمع ماه ${esc(title)}</td><td>${amountCell(mTot.afn,mTot.usd)}</td></tr>
+        </tbody></table></div>`;
     }
-    return `<div class="card"><div class="month-head" onclick="toggleMonth('${mk}')">
+    return `<div class="card excel-card"><div class="month-head" onclick="toggleMonth('${mk}')">
       <h2 style="margin:0">${open?'▾':'▸'} ${esc(title)}</h2><span class="badge">${mList.length} ردیف</span>
       <span class="sp"></span><b>جمع ماه: ${money(mTot.afn,mTot.usd)}</b></div>${body}</div>`;
   }).join('');
-  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">مصارف</h1></div>
-    <div class="stat" style="margin:14px 0">
-      ${expenseSummaryCards(total)}
-      <div class="box"><div class="muted">ردیف‌ها</div><div class="num">${fmt(projectExpenses(p.id).length)}</div></div>
+  return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">مصارف</h1><span class="badge">${fmt(all.length)} ردیف</span></div>
+    ${sheetTabs(p.id,'expenses')}
+    <div class="compact-stat cols2">
+      <div class="box afn-total"><div class="muted">مجموع مصارف افغانی</div><div class="num">${fmt(total.afn)}</div><div class="muted">بردگی شامل نیست</div></div>
+      <div class="box usd-total"><div class="muted">💵 مجموع مصارف دالر</div><div class="num">$${fmt(total.usd)}</div><div class="muted">بردگی شامل نیست</div></div>
     </div>
-    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="editExpense(null)">+ مصرف جدید</button>
-      <input id="expSearch" style="flex:1 1 180px" placeholder="جستجو در مصارف…" value="${esc(expQuery)}" oninput="expQuery=this.value;render();const i=document.getElementById('expSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
-      ${sortSelect('expenses')}</div>
-    ${html||'<div class="card">مصرفی نیست.</div>'}`;
+    <div class="action-scroll">
+      <button class="btn" onclick="editExpense(null)">+ مصرف جدید</button>
+      <input id="expSearch" placeholder="جستجو در مصارف و فاکتور…" value="${esc(expQuery)}" oninput="expQuery=this.value;render();const i=document.getElementById('expSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+      ${sortSelect('expenses')}
+      <button class="btn ghost" onclick="go('print')">چاپ / PDF</button>
+      <button class="btn ghost" onclick="exportExcel()">خروجی اکسل</button>
+      <button class="btn ghost" onclick="go('import')">واردات</button>
+    </div>
+    ${html||'<div class="card">مصرفی نیست.</div>'}
+    <div class="sticky-total"><span>جمع کل مصارف: <b>${fmt(total.afn)} افغانی</b></span><span><b>$${fmt(total.usd)} دالر</b></span></div>`;
 }
 function toggleMonth(mk){expandedMonths.has(mk)?expandedMonths.delete(mk):expandedMonths.add(mk);render();}
 function editExpense(id){
   const e=id?byId('expenses',id):{date:jalaliStr(todayJalali()),details:'',invoiceNote:'',afn:0,usd:0};
-  openForm(id?'ویرایش مصرف':'مصرف جدید',[jalaliField,
-    {k:'details',label:'تفصیلات',type:'textarea'},{k:'invoiceNote',label:'یادداشت فاکتور'},
-    {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}],e,out=>{
+  const all=projectExpenses(view.projectId);
+  const nums=rowNumbers(all);
+  const seq=id?nums[id]:(all.length+1);
+  const base=expenseTotals(all);
+  const oldA=id?(Number(e.afn)||0):0, oldU=id?(Number(e.usd)||0):0;
+  openForm(id?'ویرایش مصرف':'مصرف جدید',[
+    {k:'seq',label:'شماره',type:'static'},jalaliField,
+    {k:'details',label:'تفصیلات',type:'textarea'},{k:'invoiceNote',label:'توضیحات فاکتور'},
+    {k:'afn',label:'مبلغ افغانی',type:'number'},{k:'usd',label:'مبلغ دالر',type:'number'}],
+    Object.assign({seq:seq},e),out=>{
+    delete out.seq;
     if(id){Object.assign(e,out);persist('expenses',e);}
     else{const ne=Object.assign({id:newId(),projectId:view.projectId,kind:'entry',sort:Date.now()%100000000,deletedAt:null,createdAt:Date.now()},out);
       DB.expenses.push(ne);persist('expenses',ne);}
     render();
+  },'تأیید و ذخیره',{
+    preview:out=>{
+      const na=base.afn-oldA+(Number(out.afn)||0), nu=base.usd-oldU+(Number(out.usd)||0);
+      return `<b>پیش‌نمایش قبل از ذخیره</b><br>جمع کل مصارف پروژه: ${fmt(na)} افغانی + $${fmt(nu)} دالر<br><span class="muted">افغانی و دالر جدا حساب می‌شود؛ بردگی داخل مصارف نیست.</span>`;
+    },
+    onDelete:id?()=>deleteExpense(id):null
   });
 }
 async function deleteExpense(id){
@@ -748,16 +915,18 @@ function viewLatest(){
   const eTot=expenseTotals(exp),lTot=expenseTotals(led);
   const btn=(k,t)=>`<button class="btn ${latestRange===k?'':'ghost'} small" onclick="latestRange='${k}';render()">${t}</button>`;
   return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">آخرین مصارف</h1></div>
+    ${sheetTabs(p.id,'latest')}
     <div class="row" style="margin:14px 0">${btn('today','امروز')}${btn('week','این هفته')}${btn('month','این ماه')}<span class="sp"></span>${sortSelect('latest')}</div>
     <p class="muted">${esc(label)}</p>
     <div class="stat" style="margin-bottom:14px">
       <div class="box"><div class="muted">جمع بخش مصارف</div><div class="num">${fmt(eTot.afn)}</div><div class="muted">افغانی${eTot.usd?' + '+fmt(eTot.usd)+' دالر':''}</div></div>
       <div class="box"><div class="muted">جمع بردگی حساب‌ها (جدا)</div><div class="num">${fmt(lTot.afn)}</div><div class="muted">افغانی${lTot.usd?' + '+fmt(lTot.usd)+' دالر':''}</div></div>
     </div>
-    <div class="card">${all.length?`<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>تفصیلات</th><th>در کدام بخش/حساب</th><th class="num">افغانی</th><th class="num">دالر</th><th></th></tr></thead><tbody>
-      ${all.map(r=>`<tr class="taprow" onclick="editLatest('${r.kind}',${r.id})"><td style="white-space:nowrap">${esc(r.date||'')}</td><td>${esc(r.details||'')}</td><td><span class="badge">${esc(r.src)}</span></td>
-      <td class="num">${r.afn?fmt(r.afn):''}</td><td class="num">${r.usd?fmt(r.usd):''}</td>
-      <td><button class="btn ghost small" onclick="event.stopPropagation();editLatest('${r.kind}',${r.id})">ویرایش</button></td></tr>`).join('')}
+    <div class="card excel-card">${all.length?`<div class="tablewrap excel-wrap"><table class="excel-table"><colgroup><col class="c-no-sm"><col class="c-date-sm"><col><col class="c-amount-sm"></colgroup>
+      <thead><tr><th class="center">شماره</th><th>تاریخ</th><th>تفصیلات</th><th>مبلغ</th></tr></thead><tbody>
+      ${all.map((r,i)=>`<tr class="taprow" onclick="editLatest('${r.kind}',${r.id})"><td class="center">${i+1}</td><td style="white-space:nowrap">${esc(r.date||'')}</td>
+      <td><span class="cell-main">${esc(r.details||'')}</span><span class="cell-sub">${esc(r.src)}</span></td>
+      <td>${amountCell(r.afn,r.usd)}</td></tr>`).join('')}
       </tbody></table></div>`:'<p class="muted">در این بازه ردیفی نیست.</p>'}</div>`;
 }
 
@@ -783,6 +952,7 @@ function viewAttendance(){
   if(mode==='oldest'||mode==='date')weeks.reverse();
   return `<div class="row"><button class="btn ghost small" onclick="go('project',{projectId:${p.id}})">← ${esc(p.name)}</button><h1 style="margin:0">حاضری هفتگی</h1>
     <span class="sp"></span>${sortSelect('attendance')}</div>
+    ${sheetTabs(p.id,'attendance')}
     <div class="row" style="margin:14px 0"><button class="btn" onclick="editWeek(null)">+ هفتهٔ جدید</button>
     ${weeks.length?`<button class="btn ghost" onclick="newWeekFromPrev()">هفتهٔ بعد از روی آخرین هفته</button>`:''}</div>
     ${weeks.length?weeks.map(w=>{
@@ -1782,6 +1952,7 @@ async function init(){
   });
 }
 init();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
